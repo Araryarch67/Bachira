@@ -9,8 +9,13 @@
 - **Gets Roblox for you**: installs Sober from Flathub and opens it, so that it can fetch Roblox. Signing in happens in Roblox itself.
 - **MangoHud**: frame rate, temperatures and load on the picture, from one number to everything.
 - **Low latency**: a steady pace below what the card can do, so no picture waits in line. This is not NVIDIA Reflex, which a game has to bring itself.
-- **Sound**: speakers and microphone of its own for Roblox.
-- **Activity**: which server you are on, a notification when you join, invite links, earlier servers and a way back to them.
+- **Checkup**: finds the usual reasons why Roblox is slow or does not start in Sober, such as an NVIDIA driver Flatpak does not have yet or a missing permission, and mends them with one button.
+- **Earlier versions**: goes back to an earlier Sober when the newest one does not work for you.
+- **Sound**: speakers, microphone and volume of its own for Roblox. On Hyprland it can also get quiet while another window is in front.
+- **Full power**: the performance mode of your computer and a screen that stays on, only while Roblox runs.
+- **Setups**: speed, MangoHud and flags under one name, changed in one click and handed on as a file.
+- **Trouble at Roblox**: says so on the Play page, so you do not search for it on your computer.
+- **Activity**: which server you are on, a notification when you join, invite links, earlier servers and a way back to them, and how long you played.
 - **Mods**: any installed font, the pointer of your desktop, the pointers of 2006 and 2013, other emoji, the old avatar editor, sounds, and packs as .zip. What Bachira puts in place it can also take away again.
 - **Flags**: an editor with search, JSON in and out, and one switch for all.
 - **Starting**: Play on roblox.com opens Bachira when you want that, four start windows with your own title, icon and background, and programs that start together with Roblox.
@@ -53,7 +58,7 @@ Take the file for your system from the [latest release](https://github.com/Arary
 
 MangoHud, low latency and limits need `gamescope`, which not every Debian and Ubuntu has. `mangohud` is optional, for the numbers on the picture.
 
-Or without a package, for your user only. You need Python 3.11 or newer, PySide6, gamescope and flatpak:
+Or without a package, for your user only. It is built on your computer, for which you need Rust, Qt 6 with its files for building, and flatpak:
 
 ```bash
 git clone https://github.com/Araryarch67/Bachira && cd Bachira && ./install.sh
@@ -65,24 +70,25 @@ git clone https://github.com/Araryarch67/Bachira && cd Bachira && ./install.sh
 
 ```
 bachira play                 opens Roblox
+bachira checkup              looks for what is wrong
+bachira setup NAME           changes to a setup you kept
 bachira --help
 ```
 
 ## Private by default
 
-No login is read, nothing is collected. Names and pictures of the games you played are asked from Roblox without your account. The place of a server (ipinfo.io) is only asked when you turn that on.
+No login is read, nothing is collected. Names and pictures of the games you played are asked from Roblox without your account. Whether Roblox has trouble comes from its public status page, and can be turned off. The place of a server (ipinfo.io) is only asked when you turn that on.
 
 ## Working on it
 
-`bachira/core` knows no window: one file for each subject. `bachira/bridge.py` connects it to the window in `bachira/qml`. The tests need no internet, no Sober and no screen:
+Written in Rust, with a window in QML. `core` knows no window: one file for each subject, and `ask.rs` is the door to all of them. `window` is the small piece between that and Qt, and the pages are in `qml`. The tests need no internet, no Sober and no screen:
 
 ```bash
-python3 tests/test_all.py
-python3 tests/window.py      # opens every page, needs PySide6
+cargo test
+cargo build && tests/window.sh   # opens every page
+target/debug/bachira ask state   # what the window gets to see
 ```
 
-A new number in `bachira/__init__.py`, with its notes in `CHANGELOG.md`, becomes a release once the Linux workflow has built and tried the packages.
-
-After a change in `data/preview.frag`, build it with the command in its first line.
+A new number in `Cargo.toml`, with its notes in `CHANGELOG.md`, becomes a release once the Linux workflow has built and tried the packages.
 
 GPL-3.0. Not affiliated with Roblox, VinegarHQ or Corestrap.

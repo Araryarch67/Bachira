@@ -16,19 +16,19 @@ if [ "${1:-}" = --remove ]; then
 fi
 
 missing=()
-python3 -c 'import PySide6.QtQuick, PySide6.QtQuickControls2' 2>/dev/null || missing+=(PySide6)
-command -v gamescope >/dev/null || missing+=(gamescope)
+command -v cargo >/dev/null || missing+=(cargo)
+pkg-config --exists Qt6Quick Qt6QuickControls2 2>/dev/null || missing+=("Qt 6 with its files for building")
 command -v flatpak >/dev/null || missing+=(flatpak)
 if [ ${#missing[@]} -gt 0 ]; then
-    echo "Please install first: ${missing[*]}"
-    echo "  Arch:   sudo pacman -S pyside6 gamescope flatpak"
-    echo "  Fedora: sudo dnf install python3-pyside6 gamescope flatpak"
+    printf 'Please install first:'; printf ' %s,' "${missing[@]}" | sed 's/,$/\n/'
+    echo "  Arch:   sudo pacman -S rust pkgconf qt6-declarative qt6-svg gamescope flatpak"
+    echo "  Fedora: sudo dnf install cargo gcc-c++ qt6-qtdeclarative-devel qt6-qtsvg gamescope flatpak"
     echo "  Other:  the packages may have other names"
     exit 1
 fi
+cargo build --release --locked
 new="$app.new"; rm -rf "$new"; mkdir -p "$new" "$bin" "$apps" "$icons"
-cp -r bachira bin data LICENSE "$new/"
-find "$new" -name __pycache__ -type d -prune -exec rm -rf {} +
+bash packaging/app.sh "$new"; cp LICENSE "$new/"
 rm -rf "$app"; mv "$new" "$app"
 ln -sfn "$app/bin/bachira" "$bin/bachira"
 for f in bachira bachira-link; do sed "s|^Exec=bachira|Exec=\"$app/bin/bachira\"|" "data/$f.desktop" > "$apps/$f.desktop"; done

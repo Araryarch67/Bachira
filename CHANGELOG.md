@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0
+
+Bachira is now written in Rust. It looks the same, keeps your settings, needs no Python any more, and its window takes about 40% less memory.
+
+New, to make Sober better:
+
+- **Checkup** on the new Upkeep page: finds the usual reasons why Roblox is slow or does not start, and mends them with one button.
+- **Earlier versions of Sober**, for when the newest one does not work for you.
+- **Time played**: the last seven days, and your games.
+- **Volume of its own** for Roblox, and on Hyprland quiet while another window is in front.
+- **Full power** and a screen that stays on while you play. Both are off at first.
+- **Setups**: speed, MangoHud and flags under one name, also as a file for friends.
+- **Trouble at Roblox** is shown on the Play page.
+
+Also: turning on Discord or the gamepad now gives Sober every permission it needs for that. Before, Sober could stop with a window about permissions.
+
+The packages are now built for each system, for 64-bit Intel and AMD computers.
+
 ## 0.1.1
 
 - The Picture page is gone. Drawing larger than the screen changed the size of menus and the speed of the mouse. Roblox now runs as Sober starts it, at every pixel of your screen.

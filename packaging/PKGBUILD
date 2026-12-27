@@ -3,16 +3,24 @@ pkgname=bachira
 pkgver=$(bash "${startdir:-.}/version.sh")
 pkgrel=1
 pkgdesc="Corestrap alternative for Linux, on top of Sober"
-arch=(any)
+arch=(x86_64)
 url="https://github.com/Araryarch67/Bachira"
 license=(GPL-3.0-only)
-depends=(python pyside6 qt6-declarative qt6-svg gamescope flatpak xdg-utils hicolor-icon-theme)
+depends=(qt6-base qt6-declarative qt6-svg gamescope flatpak xdg-utils hicolor-icon-theme)
+makedepends=(rust pkgconf)
 optdepends=(
     'mangohud: frame rate and temperatures on the picture'
     'libpulse: speakers and microphone of its own for Roblox'
     'libnotify: tells which server you joined'
+    'power-profiles-daemon: full power while playing'
 )
+options=(!debug !lto)
+
+build() {
+    cd "$startdir/.."
+    CARGO_TARGET_DIR="$srcdir/target" cargo build --release --locked
+}
 
 package() {
-    bash "$startdir/stage.sh" "$pkgdir"
+    CARGO_TARGET_DIR="$srcdir/target" bash "$startdir/stage.sh" "$pkgdir"
 }
