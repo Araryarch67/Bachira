@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bachira (links)
+Exec=bachira play %u
+Icon=bachira
+MimeType=x-scheme-handler/roblox;x-scheme-handler/roblox-player;
+NoDisplay=true
+Terminal=false

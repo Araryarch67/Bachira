@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Bachira
+GenericName=Roblox launcher
+Comment=Roblox with a clearer picture
+Exec=bachira
+Icon=bachira
+Categories=Game;
+Keywords=roblox;sober;corestrap;bloxstrap;
+Terminal=false
+StartupNotify=true
+Actions=play;studio;
+
+[Desktop Action play]
+Name=Open Roblox
+Exec=bachira play
+
+[Desktop Action studio]
+Name=Open Roblox Studio
+Exec=bachira studio
