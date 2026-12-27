@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
-use crate::run::{run, which};
+use crate::run::which;
 use crate::setup::{self, Tell};
-use crate::{Res, bad, files, graphics, logs, paths, sober};
+use crate::{Res, bad, files, flatpak, graphics, logs, paths, sober};
 
 const GL: &str = "org.freedesktop.Platform.GL.nvidia-";
 const GB: u64 = 1_000_000_000;
@@ -38,7 +38,7 @@ fn part(version: &str) -> String {
 
 /// Flatpak brings its own half of the driver, and both halves have to be the same version. After an update of the system they often are not
 fn halves(version: &str) -> Found {
-    let there = run(&["flatpak", "list", "--runtime", "--columns=application"]).1.lines().any(|l| l.trim() == part(version));
+    let there = flatpak::runtime(&part(version));
     let note = if there { format!("Sober has the same one as your system: {version}") } else { format!("Your system has {version}, Sober does not. Roblox is then slow or does not start") };
     Found { id: "driver", name: "NVIDIA driver", note, good: there, fix: if there { "" } else { "Get it" } }
 }
@@ -48,7 +48,11 @@ fn storage() -> PathBuf {
 }
 
 fn size(folder: &Path) -> u64 {
-    files::below(folder).iter().filter_map(|f| folder.join(f).metadata().ok()).map(|m| m.len()).sum()
+    let one = |e: fs::DirEntry| match e.file_type() {
+        Ok(t) if t.is_dir() => size(&e.path()),
+        _ => e.metadata().map_or(0, |m| m.len()),
+    };
+    fs::read_dir(folder).into_iter().flatten().flatten().map(one).sum()
 }
 
 fn free(folder: &Path) -> Option<u64> {

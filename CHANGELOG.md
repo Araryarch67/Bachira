@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+Faster and lighter, with nothing taken away:
+
+- The window shows its page in less than half the time, because it no longer starts a dozen small programs first.
+- While you play, Bachira needs about a tenth of the memory with full power turned on, and next to no processor time.
+- On laptops with two graphics cards, the window of Bachira leaves the one from NVIDIA alone.
+- Sharper lines react at once when you change windows.
+
 ## 0.2.0
 
 Bachira is now written in Rust. It looks the same, keeps your settings, needs no Python any more, and its window takes about a third less memory.

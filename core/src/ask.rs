@@ -1,13 +1,15 @@
 //! What the window can ask for: a word and a list goes in, JSON comes out.
 use serde_json::{Value, json};
 
-use crate::run::{run, which};
+use crate::run::{both, run, which};
 use crate::setup::Tell;
-use crate::{Bad, Res, VERSION, activity, bad, checkup, editor, extras, flags, graphics, hold, hypr, links, logs, mods, paths, play, prefs, report, setup, setups, sober, sound, status, versions};
+use crate::{Bad, Res, VERSION, activity, bad, bus, checkup, editor, extras, flags, graphics, hypr, links, logs, mods, paths, play, prefs, report, setup, setups, sober, sound, status, versions};
 
 /// everything the pages show that does not need the internet
 pub fn state() -> Value {
     let (screen, picked) = (graphics::screen(), flags::current());
+    // these three ask other programs, so they go at the same time
+    let ((links, power), sound) = both(|| both(links::ours, bus::power_there), sound::shown);
     let trouble = picked.as_ref().err().map_or("", |e| &e.0).to_string();
     let picked = picked.unwrap_or_default();
     let config = sober::config().unwrap_or_default();
@@ -17,13 +19,13 @@ pub fn state() -> Value {
     json!({
         "version": VERSION, "stage": setup::stage(), "how": setup::how(), "running": sober::running(), "trouble": trouble,
         "look": graphics::look().json(), "card": logs::card(), "nvidia": graphics::nvidia(), "screen": [screen.w, screen.h, screen.hz],
-        "speeds": graphics::speeds(screen.hz), "quick": graphics::quick_speed(screen.hz), "crisp_there": hypr::there(), "power_there": hold::power_there(), "setups": setups::shown(), "held": versions::held(),
+        "speeds": graphics::speeds(screen.hz), "quick": graphics::quick_speed(screen.hz), "crisp_there": hypr::there(), "power_there": power, "setups": setups::shown(), "held": versions::held(),
         "huds": graphics::HUDS.iter().map(|h| named(h.0, h.1)).collect::<Vec<_>>(), "hud_there": which("mangoapp").is_some(),
         "choices": flags::CHOICES.iter().map(|c| json!({ "id": c.id, "name": c.name, "note": c.note, "options": c.options.iter().map(|o| o.0).collect::<Vec<_>>() })).collect::<Vec<_>>(),
         "sets": flags::SETS.iter().map(|s| named(s.0, s.1)).collect::<Vec<_>>(), "set": flags::which(&picked),
         "picked": flags::CHOICES.iter().map(|c| c.id.to_string()).zip(picked.map(Value::from)).collect::<Value>(),
         "managed": editor::managed(), "allowed": flags::ALLOWED, "flags": editor::listed().unwrap_or(json!([])), "switches": switches,
-        "sound": sound::shown(), "mods": mods::shown(), "prefs": prefs::prefs(), "helpers": activity::helpers(), "links": links::ours(), "colors": prefs::colors(),
+        "sound": sound, "mods": mods::shown(), "prefs": prefs::prefs(), "helpers": activity::helpers(), "links": links, "colors": prefs::colors(),
     })
 }
 

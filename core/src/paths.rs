@@ -20,8 +20,21 @@ fn xdg(name: &str, or: &str) -> PathBuf {
     set.map(PathBuf::from).unwrap_or_else(|| home().join(or))
 }
 
-fn data() -> PathBuf {
+pub fn settings() -> PathBuf {
+    xdg("XDG_CONFIG_HOME", ".config")
+}
+
+pub fn data() -> PathBuf {
     xdg("XDG_DATA_HOME", ".local/share")
+}
+
+/// where running programs leave their notes, until the next start of the computer
+pub fn runtime() -> PathBuf {
+    if cfg!(test) {
+        return home().join("run");
+    }
+    // SAFETY: asks for a number and cannot fail
+    std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(|| format!("/run/user/{}", unsafe { libc::getuid() }).into())
 }
 
 pub fn sober() -> PathBuf {

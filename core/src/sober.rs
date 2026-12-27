@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::files::{self, Dict};
 use crate::run::run;
-use crate::{Bad, Res, bad, paths};
+use crate::{Bad, Res, bad, flatpak, paths};
 
 /// (key in the file of Sober, name, note)
 pub const SWITCHES: [(&str, &str, &str); 8] = [
@@ -19,11 +19,14 @@ pub const SWITCHES: [(&str, &str, &str); 8] = [
 ];
 
 pub fn installed() -> bool {
-    run(&["flatpak", "info", paths::APP]).0 == 0
+    flatpak::app(paths::APP)
 }
 
 pub fn running() -> bool {
-    run(&["flatpak", "ps", "--columns=application"]).1.split_whitespace().any(|x| x == paths::APP)
+    if cfg!(test) {
+        return run(&["flatpak", "ps", "--columns=application"]).1.split_whitespace().any(|x| x == paths::APP);
+    }
+    flatpak::running(paths::APP)
 }
 
 /// the notes at the top, which JSON does not know, and the settings

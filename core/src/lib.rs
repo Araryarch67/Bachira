@@ -1,6 +1,7 @@
 //! Everything Bachira does, without a window. One file for each subject; `ask` is the door the window knocks on.
 pub mod activity;
 pub mod ask;
+pub mod bus;
 pub mod checkup;
 pub mod crisp;
 pub mod cursor;
@@ -8,6 +9,7 @@ pub mod editor;
 pub mod extras;
 pub mod files;
 pub mod flags;
+pub mod flatpak;
 pub mod games;
 pub mod graphics;
 pub mod hold;

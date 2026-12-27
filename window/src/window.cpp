@@ -2,6 +2,8 @@
 #include "core.h"
 #include "core.moc.h"
 
+#include <QElapsedTimer>
+#include <QFile>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QMutex>
@@ -49,8 +51,18 @@ static void look(QObject *top, int down, const QString &file) {
     if (down) scroll(w->contentItem(), down);
 }
 
+// For checks: how much memory this process has for itself, with its share of what others use too
+static void weigh() {
+    QFile f(QStringLiteral("/proc/self/smaps_rollup"));
+    if (!f.open(QIODevice::ReadOnly)) return;
+    for (const QByteArray &l : f.readAll().split('\n'))
+        if (l.startsWith("Pss:") || l.startsWith("Private_Dirty:")) std::fprintf(stderr, "%s\n", l.simplified().constData());
+}
+
 extern "C" int bachira_window(const char *root, const char *file, const char *page, const char *place, const char *server, int check) {
     std::signal(SIGINT, SIG_DFL);
+    QElapsedTimer clock;
+    clock.start();
     static char name[] = "bachira";
     static char *words[] = {name, nullptr};
     static int count = 1;
@@ -77,8 +89,12 @@ extern "C" int bachira_window(const char *root, const char *file, const char *pa
         if (!engine.rootObjects().isEmpty()) {
             if (check) {
                 QObject *w = engine.rootObjects().constFirst();
+                if (auto *q = qobject_cast<QQuickWindow *>(w)) {
+                    QObject::connect(q, &QQuickWindow::frameSwapped, q, [clock] { std::fprintf(stderr, "first frame after %lld ms\n", clock.elapsed()); }, Qt::ConnectionType(Qt::DirectConnection | Qt::SingleShotConnection));
+                    QObject::connect(&here, &Core::answered, q, [clock](int n) { if (n == 1) std::fprintf(stderr, "page ready after %lld ms\n", clock.elapsed()); });
+                }
                 QTimer::singleShot(check * 2 / 3, w, [w] { look(w, qEnvironmentVariableIntValue("BACHIRA_SCROLL"), {}); });
-                QTimer::singleShot(check, w, [w] { look(w, 0, qEnvironmentVariable("BACHIRA_PICTURE")); QCoreApplication::quit(); });
+                QTimer::singleShot(check, w, [w] { look(w, 0, qEnvironmentVariable("BACHIRA_PICTURE")); weigh(); QCoreApplication::quit(); });
             }
             code = app.exec();
         }

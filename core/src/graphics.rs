@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::files::{self, Dict};
-use crate::run::{run_for, which};
-use crate::{Res, bad, crisp};
+use crate::run::which;
+use crate::{Res, bad, crisp, hypr};
 
 /// what MangoHud shows: (id, name, its words). It runs beside the game in the frame (mangoapp), nothing of it is loaded into Roblox
 pub const HUDS: [(&str, &str, &str); 4] = [
@@ -90,9 +90,8 @@ pub fn screen() -> Screen {
 }
 
 fn hyprland() -> Option<Screen> {
-    let (0, out) = run_for(3, &["hyprctl", "monitors", "-j"]) else { return None };
-    let all: Vec<Value> = serde_json::from_str(&out).ok()?;
-    let m = all.iter().find(|m| m["focused"] == true)?;
+    let all = hypr::get("monitors")?;
+    let m = all.as_array()?.iter().find(|m| m["focused"] == true)?;
     let (w, h) = (m["width"].as_u64()? as u32, m["height"].as_u64()? as u32);
     let (w, h) = if m["transform"].as_u64()? % 2 == 1 { (h, w) } else { (w, h) };
     Some(Screen { w, h, hz: m["refreshRate"].as_f64()?.round() as u32, scale: m["scale"].as_f64()? })
@@ -129,15 +128,27 @@ pub fn nvidia() -> bool {
 /// vendor:device of the card the screen hangs on, when there are several. The frame has to run on that one: handing the desktop pictures
 /// from the other card crashed a whole Hyprland session (Mesa on Intel, frame on NVIDIA). Only the game goes to the fast card.
 pub fn desktop_card() -> Option<String> {
+    let card = card_of_screen()?;
+    let id = |k| Some(fs::read_to_string(card.join(k)).ok()?.trim().trim_start_matches("0x").to_string());
+    Some(format!("{}:{}", id("vendor")?, id("device")?))
+}
+
+fn card_of_screen() -> Option<PathBuf> {
     if cfg!(test) || !several_cards() {
         return None;
     }
-    plugs().iter().find_map(|p| {
-        let name = p.file_name()?.to_str()?.split('-').next()?;
-        let card = p.with_file_name(name).join("device");
-        let id = |k| Some(fs::read_to_string(card.join(k)).ok()?.trim().trim_start_matches("0x").to_string());
-        Some(format!("{}:{}", id("vendor")?, id("device")?))
-    })
+    plugs().iter().find_map(|p| Some(p.with_file_name(p.file_name()?.to_str()?.split('-').next()?).join("device")))
+}
+
+pub const EGL: &str = "__EGL_VENDOR_LIBRARY_FILENAMES";
+
+/// Drivers for the window of Bachira. Where the desktop is drawn by another card, the one from NVIDIA would be loaded and woken up for
+/// nothing. Only said when it is certain: the screen hangs on the other card, and the computer started with that one.
+pub fn driver_of_window() -> Option<&'static str> {
+    const MESA: &str = "/usr/share/glvnd/egl_vendor.d/50_mesa.json";
+    let card = card_of_screen()?;
+    let is = |k: &str, v: &str| fs::read_to_string(card.join(k)).is_ok_and(|t| t.trim() == v);
+    (std::env::var_os(EGL).is_none() && is("boot_vga", "1") && !is("vendor", "0x10de") && Path::new(MESA).exists()).then_some(MESA)
 }
 
 pub type Env = Vec<(&'static str, String)>;

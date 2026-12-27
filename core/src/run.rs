@@ -6,6 +6,8 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
+use crate::graphics::EGL;
+
 #[cfg(test)]
 pub type Hook = Box<dyn FnMut(&[&str]) -> (i32, String)>;
 #[cfg(test)]
@@ -31,7 +33,7 @@ pub fn run_for(seconds: u64, a: &[&str]) -> (i32, String) {
 
 #[cfg_attr(test, allow(dead_code))]
 fn ask(seconds: u64, a: &[&str]) -> Option<(i32, String)> {
-    let mut p = Command::new(a[0]).args(&a[1..]).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let mut p = Command::new(a[0]).args(&a[1..]).env_remove(EGL).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
     let mut out = p.stdout.take()?;
     let (tell, hear) = mpsc::channel();
     std::thread::spawn(move || {
@@ -64,7 +66,7 @@ fn executable(p: &Path) -> bool {
 pub fn start(a: &[String], log: Option<&Path>) -> std::io::Result<Child> {
     let file = std::fs::File::create(log.unwrap_or(Path::new("/dev/null")))?;
     let mut c = Command::new(&a[0]);
-    c.args(&a[1..]).stdin(Stdio::null()).stderr(file.try_clone()?).stdout(file);
+    c.args(&a[1..]).env_remove(EGL).stdin(Stdio::null()).stderr(file.try_clone()?).stdout(file);
     // SAFETY: setsid is safe to call between fork and exec
     unsafe {
         c.pre_exec(|| {
@@ -73,6 +75,18 @@ pub fn start(a: &[String], log: Option<&Path>) -> std::io::Result<Child> {
         });
     }
     c.spawn()
+}
+
+/// two things at once; in tests one after the other, because their programs are only played in one thread
+pub fn both<A: Send, B: Send>(a: impl FnOnce() -> A + Send, b: impl FnOnce() -> B) -> (A, B) {
+    if cfg!(test) {
+        return (a(), b());
+    }
+    std::thread::scope(|s| {
+        let a = s.spawn(a);
+        let b = b();
+        (a.join().unwrap_or_else(|e| std::panic::resume_unwind(e)), b)
+    })
 }
 
 pub fn nap(seconds: f64) {

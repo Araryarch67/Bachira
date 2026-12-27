@@ -5,7 +5,7 @@ use std::fs;
 use serde_json::json;
 
 use super::*;
-use crate::{activity, checkup, editor, files::day, graphics, hold, prefs, setups, sound, status, times, versions};
+use crate::{activity, bus, checkup, editor, files::day, flatpak, graphics, hold, links, prefs, setups, sound, status, times, versions};
 
 const NEW: &str = "2525776066e5d34381c2cae2ef6108d98ffdaa700572e0974576ed09d372204b";
 const OLD: &str = "1a6c532f7b03b14e15e97fae97d728fd4fc6f2e307860c671f6390d724696b52";
@@ -113,15 +113,50 @@ fn volume() {
 fn what_is_held_while_playing() {
     let _h = home();
     run::THERE.set(true);
-    programs(|_| (0, "* performance:\n".into()));
-    assert!(hold::commands().is_empty());
-    prefs::prefer("power", &json!(true)).unwrap();
+    assert!(hold::awake().is_none());
     prefs::prefer("awake", &json!(true)).unwrap();
-    let all = hold::commands();
-    assert_eq!(all.len(), 2);
-    assert!(all[0][0] == "powerprofilesctl" && all.iter().all(|a| a.ends_with(&["sleep".into(), "infinity".into()])));
-    programs(|_| (0, "* balanced:\n".into()));
-    assert_eq!(hold::commands().len(), 1);
+    assert!(hold::awake().unwrap().ends_with(&["sleep".into(), "infinity".into()]));
+    run::THERE.set(false);
+    assert!(hold::awake().is_none());
+}
+
+/// checked against what `gdbus` sends
+#[test]
+fn a_call_on_the_bus() {
+    let m = bus::call(7, "a.b", "/a", "a.b", "Do", &["x", "yz"]);
+    let n = |at: usize| u32::from_le_bytes(m[at..at + 4].try_into().unwrap()) as usize;
+    assert_eq!((&m[..4], n(4), n(8)), (&b"l\x01\0\x01"[..], 15, 7));
+    assert_eq!(m.len(), (16 + n(12)).next_multiple_of(8) + 15);
+    assert_eq!(&m[m.len() - 15..], b"\x01\0\0\0x\0\0\0\x02\0\0\0yz\0");
+}
+
+#[test]
+fn flatpak_without_asking_it() {
+    let _h = home();
+    let d = paths::runtime().join(".flatpak");
+    assert!(!flatpak::running(paths::APP));
+    files::write(&d.join("12/info"), "[Application]\nname=org.vinegarhq.Sober\nruntime=x\n").unwrap();
+    files::write(&d.join("12/pid"), "4294967295").unwrap();
+    assert!(!flatpak::running(paths::APP));
+    files::write(&d.join("12/pid"), std::process::id().to_string()).unwrap();
+    assert!(flatpak::running(paths::APP) && !flatpak::running("org.vinegarhq"));
+    assert!(!flatpak::app(paths::APP));
+    fs::create_dir_all(paths::data().join("flatpak/app/org.vinegarhq.Sober/current/active")).unwrap();
+    assert!(flatpak::app(paths::APP));
+}
+
+#[test]
+fn who_opens_links() {
+    let _h = home();
+    let said = programs(|_| (0, "bachira-link.desktop\n".into()));
+    assert!(links::ours());
+    let f = paths::settings().join("mimeapps.list");
+    let both = |x: &str| format!("[Added Associations]\nx-scheme-handler/roblox=no;\n[Default Applications]\nx-scheme-handler/roblox={x};\nx-scheme-handler/roblox-player={x}\n\n[Other]\n");
+    said.borrow_mut().clear();
+    files::write(&f, both("bachira-link.desktop")).unwrap();
+    assert!(links::ours());
+    files::write(&f, both("org.vinegarhq.Sober.desktop")).unwrap();
+    assert!(!links::ours() && said.borrow().is_empty());
 }
 
 #[test]

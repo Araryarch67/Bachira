@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::sync::{Mutex, mpsc};
 use std::thread;
 
-use bachira_core::{ask, paths, play};
+use bachira_core::{ask, graphics, links, paths, play};
 
 unsafe extern "C" {
     fn bachira_window(root: *const c_char, file: *const c_char, page: *const c_char, place: *const c_char, server: *const c_char, check: c_int) -> c_int;
@@ -54,7 +54,12 @@ extern "C" fn bachira_ask(number: c_int, what: *const c_char, args: *const c_cha
 }
 
 fn main() -> ExitCode {
+    if let Some(file) = graphics::driver_of_window() {
+        // SAFETY: nothing else runs yet that could read it at the same time
+        unsafe { std::env::set_var(graphics::EGL, file) };
+    }
     play::remember();
+    thread::spawn(links::ours); // takes longest, so it is found out while Qt gets ready
     let a: Vec<String> = std::env::args().skip(1).collect();
     let word = |i: usize| c(a.get(i).map_or("", String::as_str));
     let start = a.first().is_some_and(|w| w == "start");

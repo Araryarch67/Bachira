@@ -2,7 +2,7 @@
 //! A device that is not there any more is no trouble: the sound then goes where all sound goes.
 use serde_json::{Value, json};
 
-use crate::run::run_for;
+use crate::run::{both, run_for};
 use crate::{Res, bad, files, graphics::Env, hypr, paths};
 
 /// (kind, how pactl calls them, how Sober is told)
@@ -21,10 +21,13 @@ fn picked(kind: &str) -> String {
 
 /// the devices of each kind; one that was chosen and is unplugged stays in the list
 pub fn shown() -> Value {
+    let [a, b] = KINDS;
+    let (a, b) = both(|| there(a.0, a.1), || there(b.0, b.1));
     let mut all: Value = KINDS
         .iter()
-        .map(|(kind, list, _)| {
-            let (now, mut rows) = (picked(kind), there(kind, list));
+        .zip([a, b])
+        .map(|((kind, _, _), mut rows)| {
+            let now = picked(kind);
             if !now.is_empty() && !rows.iter().any(|r| r.0 == now) {
                 rows.push((now.clone(), "Not connected right now".into()));
             }
@@ -100,7 +103,7 @@ impl Mixer {
         let want = if away { volume() / 5 } else { volume() };
         let changed = self.last != Some(want);
         self.turn += 1;
-        if !changed && !self.turn.is_multiple_of(4) {
+        if !changed && !self.turn.is_multiple_of(if self.known.is_empty() { 4 } else { 20 }) {
             return;
         }
         let now = streams();

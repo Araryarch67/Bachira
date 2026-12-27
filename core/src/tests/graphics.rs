@@ -48,7 +48,7 @@ fn menus_keep_their_size() {
     let _h = home();
     run::THERE.set(true);
     programs(|a| match a {
-        "hyprctl monitors -j" => (0, json!([{ "focused": true, "width": 2560, "height": 1600, "transform": 0, "refreshRate": 240.0, "scale": 1.6 }]).to_string()),
+        "hyprctl j/monitors" => (0, json!([{ "focused": true, "width": 2560, "height": 1600, "transform": 0, "refreshRate": 240.0, "scale": 1.6 }]).to_string()),
         _ => (1, String::new()),
     });
     assert_eq!(g::screen(), LAPTOP);

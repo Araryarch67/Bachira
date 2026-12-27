@@ -1,10 +1,10 @@
 //! Sharper lines, by Hyprland itself: its screen shader is on only while Roblox fills the screen and has the focus. Neither the game nor the
 //! mouse has anything to do with it. A shader the user has set is left alone.
 use std::path::PathBuf;
+use std::time::Duration;
 
 use serde_json::json;
 
-use crate::run::{nap, run_for};
 use crate::{Res, files, hypr, paths, sober};
 
 pub const LEVELS: [(&str, f64); 3] = [("off", 0.0), ("soft", 0.35), ("strong", 0.7)];
@@ -15,15 +15,15 @@ pub fn file() -> PathBuf {
 }
 
 fn set_now() -> String {
-    let said = hypr::get(&["hyprctl", "-j", "getoption", "decoration:screen_shader"]).unwrap_or_default()["str"].as_str().unwrap_or("").to_string();
+    let said = hypr::get("getoption decoration:screen_shader").unwrap_or_default()["str"].as_str().unwrap_or("").to_string();
     if said == "[[EMPTY]]" { String::new() } else { said }
 }
 
 fn set(path: &str) {
-    let (code, said) = run_for(3, &["hyprctl", "eval", &format!("hl.config({{ decoration = {{ screen_shader = {} }} }})", json!(path))]);
-    if code != 0 || said.trim() != "ok" {
+    let said = hypr::ask(&format!("/eval hl.config({{ decoration = {{ screen_shader = {} }} }})", json!(path)));
+    if said.is_none_or(|s| s.trim() != "ok") {
         // a config in the old language has no eval
-        run_for(3, &["hyprctl", "keyword", "decoration:screen_shader", if path.is_empty() { "[[EMPTY]]" } else { path }]);
+        hypr::ask(&format!("/keyword decoration:screen_shader {}", if path.is_empty() { "[[EMPTY]]" } else { path }));
     }
 }
 
@@ -46,6 +46,7 @@ pub fn watch(level: &str) -> Res {
     }
     files::write(&file(), TEXT.replace("@much@", &format!("{much:.2}")))?;
     let (mut on, mut last) = (false, files::now());
+    let mut ear = hypr::Ear::default();
     while files::now() - last < 20 {
         if playing() != on {
             on = !on;
@@ -54,7 +55,7 @@ pub fn watch(level: &str) -> Res {
         if on || sober::running() {
             last = files::now();
         }
-        nap(0.7);
+        ear.wait(Duration::from_secs(5));
     }
     off();
     Ok(())
