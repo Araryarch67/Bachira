@@ -1,0 +1,90 @@
+name: Linux
+# Tests, builds the packages, installs each one on its own system and opens every page.
+# On main, a new number in bachira/__init__.py becomes a release once all of that works. Notes come from CHANGELOG.md.
+on:
+  push: { branches: ["**"] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.ref != 'refs/heads/main' }}" }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: { matrix: { python: ["3.11", "3.14"] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python3 tests/test_all.py
+      - run: bash -n install.sh packaging/*.sh
+
+  arch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: "archlinux:base-devel"
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          useradd -m builder && cp -r . /tmp/src && chown -R builder /tmp/src
+          cd /tmp/src/packaging && sudo -u builder makepkg --nodeps --noconfirm
+          mkdir -p "$GITHUB_WORKSPACE/out" && cp ./*.pkg.tar.zst "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v7
+        with: { name: arch, path: out/*, if-no-files-found: error }
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -yq rpm
+      - run: |
+          v=$(bash packaging/version.sh); mkdir out
+          bash packaging/deb.sh out
+          rpmbuild -bb --define "_src $PWD" --define "_v $v" --define "_rpmdir $PWD/rpm" packaging/bachira.spec
+          mv rpm/noarch/*.rpm out/
+          git archive --prefix="bachira-$v/" -o "out/bachira-$v.tar.gz" HEAD
+      - uses: actions/upload-artifact@v7
+        with: { name: packages, path: out/*, if-no-files-found: error }
+
+  install:
+    needs: [arch, packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: "archlinux:base", from: arch, how: "pacman -Syu --noconfirm && pacman -U --noconfirm ./*.pkg.tar.zst" }
+          - { on: "fedora:44", from: packages, how: "dnf install -y ./*.rpm" }
+          - { on: "debian:13", from: packages, how: "apt-get update -q && apt-get install -yq ./*.deb" }
+          - { on: "ubuntu:26.04", from: packages, how: "apt-get update -q && apt-get install -yq ./*.deb" }
+    name: "install (${{ matrix.on }})"
+    container: "${{ matrix.on }}"
+    env: { DEBIAN_FRONTEND: noninteractive }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: "${{ matrix.from }}", path: got }
+      - run: cd got && ${{ matrix.how }}
+      - name: Open every page
+        run: bachira --version && python3 tests/window.py /usr/lib/bachira
+
+  release:
+    needs: [test, install]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: out, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v=$(bash packaging/version.sh)
+          if gh release view "v$v" > /dev/null 2>&1; then echo "$v is already out"; exit 0; fi
+          awk -v h="## $v" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "CHANGELOG.md says nothing about $v"; exit 1; }
+          (cd out && sha256sum -- * > SHA256SUMS)
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Bachira $v" --notes-file notes.md out/*

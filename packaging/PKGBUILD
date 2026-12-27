@@ -1,0 +1,18 @@
+# Builds the package from the folder it lies in: cd packaging && makepkg -si
+pkgname=bachira
+pkgver=$(bash "${startdir:-.}/version.sh")
+pkgrel=1
+pkgdesc="Corestrap alternative for Linux, on top of Sober"
+arch=(any)
+url="https://github.com/Araryarch67/Bachira"
+license=(GPL-3.0-only)
+depends=(python pyside6 qt6-declarative qt6-svg gamescope flatpak xdg-utils hicolor-icon-theme)
+optdepends=(
+    'mangohud: frame rate and temperatures on the picture'
+    'libpulse: speakers and microphone of its own for Roblox'
+    'libnotify: tells which server you joined'
+)
+
+package() {
+    bash "$startdir/stage.sh" "$pkgdir"
+}

@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+packaging/pkg/
+packaging/src/
+*.pkg.tar.zst
+*.deb
+*.rpm

@@ -135,6 +135,11 @@ class Picture(Box):
         for look, hz, want in (({}, 240, 240), ({"fps": 60}, 240, 60), ({"quick": True}, 240, 120), ({"quick": True, "fps": 60}, 240, 60), ({"quick": True}, 144, 144)):
             self.assertEqual(graphics.pace(graphics.START | look, hz), want)
 
+    def test_window_from_before_an_update(self):
+        with mock.patch.object(play, "BORN", (0, 0)), mock.patch.object(play, "beside") as run:
+            self.bad(play.start)
+        run.assert_not_called()
+
     def test_menus_keep_their_size(self):
         with mock.patch("shutil.which", return_value="/usr/bin/x"), mock.patch.object(graphics, "screen", return_value=(2560, 1600, 240, 1.6)):
             graphics.change(scale=1.5)

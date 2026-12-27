@@ -1,4 +1,4 @@
-"""The clearer picture. gamescope is a frame around the game: Roblox draws larger than the screen, the frame makes it finer, and a shader
+"""The picture. gamescope is a frame around the game: Roblox draws larger than the screen, the frame makes it finer, and a shader
 sharpens the finished picture. Roblox itself is not touched, it only sees a larger screen."""
 import json
 import re
@@ -151,7 +151,7 @@ def frame(now, size=None):
     if not now["frame"]:
         return []
     if not shutil.which("gamescope"):
-        raise Bad("The clearer picture needs gamescope. Install it, or turn the frame off")
+        raise Bad("The picture settings need gamescope. Install it, or turn the frame off")
     w, h, hz, _ = size or screen()
     a = ["gamescope", "-W", str(w), "-H", str(h), "-w", str(round(w * now["scale"] / 2) * 2), "-h", str(round(h * now["scale"] / 2) * 2), "-r", str(pace(now, hz)), "-f", "-F", "fsr" if now["scale"] < 1 else "linear"]
     if card := desktop_card():

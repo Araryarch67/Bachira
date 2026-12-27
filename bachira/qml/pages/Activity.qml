@@ -10,7 +10,7 @@ Page {
     note: "Which servers you were on. This stays on your computer."
     property var now: null
     property var before: []
-    function load() { App.ask("activity", [], r => { root.now = r.now; root.before = r.before }) }
+    function load() { App.ask("activity", [], r => { if (root) { root.now = r.now; root.before = r.before } }) }
     function when(t) { const d = new Date(t * 1000), n = new Date(); return (d.toDateString() === n.toDateString() ? "Today" : Qt.formatDate(d, "d MMM")) + " " + Qt.formatTime(d, "hh:mm") }
     function kind(t) { return t === "private" ? "Private server" : t === "reserved" ? "Reserved server" : "Public server" }
     Component.onCompleted: load()

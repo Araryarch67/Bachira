@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 from . import files, graphics, mods, paths, prefs, sober, sound
 from .files import Bad
@@ -40,8 +41,21 @@ def beside(name, a, log=None):
             subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
 
 
+def _born():
+    try:
+        s = Path(__file__).stat()
+        return s.st_ino, s.st_mtime
+    except OSError:
+        return None
+
+
+BORN = _born()
+
+
 def start(place="", server="", instead=False, splash=True):
     link(place, server)
+    if _born() != BORN:                 # a window from before an update would start Roblox the old way
+        raise Bad("Bachira was updated. Close this window and open it again")
     if not sober.installed():
         raise Bad("Sober is not installed yet")
     if sober.running():

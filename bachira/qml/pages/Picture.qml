@@ -7,12 +7,12 @@ import "../parts"
 Page {
     id: root
     title: "Picture"
-    note: "Roblox draws larger than your screen, Bachira makes it finer and clearer. The game itself is not touched."
+    note: "Size, sharpness and color. The game itself is not touched."
     readonly property var look: App.state.look
     property string example
     readonly property var size: App.state.screen
     function percent(s) { return Math.round(size[0] * s) + " x " + Math.round(size[1] * s) }
-    Component.onCompleted: App.ask("example", [], u => root.example = u, () => {})
+    Component.onCompleted: App.ask("example", [], u => { if (root) root.example = u }, () => {})
 
     // before and after
     Item {
@@ -64,7 +64,7 @@ Page {
     }
 
     Panel {
-        title: "Clearer picture"
+        title: "Frame"
         Line { name: "Use Bachira's frame"; note: "Off: Roblox opens as Sober alone would do it"; Toggle { checked: root.look.frame; onToggled: App.set("look", ["frame", checked]) } }
         Line {
             name: "Drawn at"; note: root.percent(root.look.scale) + (root.look.scale > 1 ? ", then made finer for your screen" : root.look.scale < 1 ? ", then enlarged. Faster" : ", as many pixels as your screen")

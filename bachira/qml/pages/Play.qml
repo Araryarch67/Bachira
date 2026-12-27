@@ -13,7 +13,7 @@ Item {
         Words { text: App.state.running ? "Roblox is open" : "Ready to play"; font.pixelSize: 30; font.weight: Font.Bold; Layout.alignment: Qt.AlignHCenter }
         Words {
             Layout.alignment: Qt.AlignHCenter; Layout.bottomMargin: 14; color: Theme.dim
-            text: root.look.frame ? "Drawn at " + Math.round(App.state.screen[0] * root.look.scale) + " x " + Math.round(App.state.screen[1] * root.look.scale) + " on " + (App.state.nvidia && root.look.card !== "main" ? "NVIDIA" : "the graphics card") : "Bachira's clearer picture is off"
+            text: root.look.frame ? "Drawn at " + Math.round(App.state.screen[0] * root.look.scale) + " x " + Math.round(App.state.screen[1] * root.look.scale) + " on " + (App.state.nvidia && root.look.card !== "main" ? "NVIDIA" : "the graphics card") : "Bachira's frame is off"
         }
         Push { Layout.alignment: Qt.AlignHCenter; implicitHeight: 54; implicitWidth: 240; main: !App.state.running; sign: App.state.running ? "stop" : "play"; text: App.state.running ? "Close Roblox" : "Open Roblox"; onClicked: App.state.running ? confirm.ask("Close Roblox?", "You leave the game you are in.", "Close it", () => App.set("stop", [])) : App.play() }
         Panel {

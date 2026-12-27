@@ -2,7 +2,7 @@
 Type=Application
 Name=Bachira
 GenericName=Roblox launcher
-Comment=Roblox with a clearer picture
+Comment=Play Roblox your way
 Exec=bachira
 Icon=bachira
 Categories=Game;

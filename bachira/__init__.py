@@ -1,2 +1,2 @@
-"""Bachira: Roblox on Linux, clearer. A window around Sober."""
+"""Bachira: a Corestrap alternative for Linux, on top of Sober."""
 VERSION = "0.1.0"

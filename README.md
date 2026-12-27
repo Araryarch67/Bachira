@@ -1,20 +1,10 @@
 <p align="center"><img src="data/bachira.svg" width="110" alt=""></p>
 <h1 align="center">Bachira</h1>
-<p align="center">A Roblox launcher for Linux with a clearer picture.<br>What Corestrap (formerly Bloxstrap) is on Windows, on top of <a href="https://sober.vinegarhq.org">Sober</a>.</p>
+<p align="center">A Corestrap alternative for Linux.<br>Flags, mods, activity, MangoHud and more for Roblox, on top of <a href="https://sober.vinegarhq.org">Sober</a>.</p>
 
-![The Picture page, before and after](docs/picture.png)
+![The Play page](docs/play.png)
 
-## A clearer picture
-
-Roblox draws larger than your screen, up to twice as large, and Bachira makes the result finer again. A shader then sharpens lines, brings out shapes and wakes up pale colors. You see before and after beside each other while you move the sliders.
-
-This happens in [gamescope](https://github.com/ValveSoftware/gamescope), a frame around the game. Nothing is loaded into Roblox and none of its memory is read or changed. MangoHud runs in that frame too.
-
-On a laptop with two graphics cards the game runs on the fast one and the frame on the one your screen hangs on. That is on purpose: a frame on the other card can take the whole desktop down.
-
-Four presets to start with: Light, Natural, Clear and Monster.
-
-## What else it does
+## What it does
 
 - **Gets Roblox for you**: installs Sober from Flathub and opens it, so that it can fetch Roblox. Signing in happens in Roblox itself.
 - **MangoHud**: frame rate, temperatures and load on the picture, from one number to everything.
@@ -25,6 +15,7 @@ Four presets to start with: Light, Natural, Clear and Monster.
 - **Flags**: an editor with search, JSON in and out, and one switch for all.
 - **Starting**: Play on roblox.com opens Bachira when you want that, four start windows with your own title, icon and background, and programs that start together with Roblox.
 - **Upkeep**: keeps Sober up to date after a game, fetches Roblox anew, opens Roblox Studio (through Vinegar), writes a report without private data.
+- **Picture**: larger drawing, sharpness and color, in four presets or your own mix.
 
 ## Compared with Corestrap
 
@@ -44,21 +35,35 @@ Four presets to start with: Light, Natural, Clear and Monster.
 | Direct3D, exclusive fullscreen, Windows compatibility | Do not exist on Linux |
 | Analytics | None |
 
+## How the picture part works
+
+Roblox draws larger than your screen, up to twice as large, and Bachira makes the result finer again. A shader then sharpens lines, brings out shapes and wakes up pale colors. You see before and after beside each other while you move the sliders.
+
+This happens in [gamescope](https://github.com/ValveSoftware/gamescope), a frame around the game. Nothing is loaded into Roblox and none of its memory is read or changed. MangoHud runs in that frame too.
+
+On a laptop with two graphics cards the game runs on the fast one and the frame on the one your screen hangs on. That is on purpose: a frame on the other card can take the whole desktop down.
+
+![The Picture page, before and after](docs/picture.png)
+
 ## Install
 
-You need Python 3.11 or newer, PySide6, gamescope and flatpak. On Arch:
+Take the file for your system from the [latest release](https://github.com/Araryarch67/Bachira/releases/latest):
 
-```bash
-sudo pacman -S pyside6 gamescope flatpak
-```
+| System | Command |
+| --- | --- |
+| Arch | `sudo pacman -U bachira-*.pkg.tar.zst` |
+| Fedora | `sudo dnf install ./bachira-*.rpm` |
+| Debian 13, Ubuntu 26.04 | `sudo apt install ./bachira_*.deb` |
 
-`mangohud` is optional, for the numbers on the picture. Then:
+The picture settings, MangoHud and low latency need `gamescope`, which not every Debian and Ubuntu has. `mangohud` is optional, for the numbers on the picture.
+
+Or without a package, for your user only. You need Python 3.11 or newer, PySide6, gamescope and flatpak:
 
 ```bash
 git clone https://github.com/Araryarch67/Bachira && cd Bachira && ./install.sh
 ```
 
-It installs for your user only. `./install.sh --remove` takes it away again and leaves Sober and Roblox as they are.
+`./install.sh --remove` takes it away again and leaves Sober and Roblox as they are. Before you remove a package, run `bachira back`, so that Roblox gets its own fonts and pointer back.
 
 ## In a terminal
 
@@ -78,7 +83,10 @@ No login is read, nothing is collected. Names and pictures of the games you play
 
 ```bash
 python3 tests/test_all.py
+python3 tests/window.py      # opens every page, needs PySide6
 ```
+
+A new number in `bachira/__init__.py`, with its notes in `CHANGELOG.md`, becomes a release once the Linux workflow has built and tried the packages.
 
 After a change in `data/preview.frag`, build it with the command in its first line.
 
