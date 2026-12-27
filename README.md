@@ -15,7 +15,7 @@
 - **Flags**: an editor with search, JSON in and out, and one switch for all.
 - **Starting**: Play on roblox.com opens Bachira when you want that, four start windows with your own title, icon and background, and programs that start together with Roblox.
 - **Upkeep**: keeps Sober up to date after a game, fetches Roblox anew, opens Roblox Studio (through Vinegar), writes a report without private data.
-- **Picture**: larger drawing, sharpness and color, in four presets or your own mix.
+- **Quality**: textures, smooth edges, detail far away and light in one click or one by one. On Hyprland also sharper lines, drawn by the desktop and not in the game.
 
 ## Compared with Corestrap
 
@@ -35,15 +35,11 @@
 | Direct3D, exclusive fullscreen, Windows compatibility | Do not exist on Linux |
 | Analytics | None |
 
-## How the picture part works
+## What it does not do
 
-Roblox draws larger than your screen, up to twice as large, and Bachira makes the result finer again. A shader then sharpens lines, brings out shapes and wakes up pale colors. You see before and after beside each other while you move the sliders.
+Nothing is loaded into Roblox and none of its memory is read or changed. Without MangoHud or a limit, Roblox runs exactly as Sober starts it. With one of them it runs in [gamescope](https://github.com/ValveSoftware/gamescope), pixel for pixel.
 
-This happens in [gamescope](https://github.com/ValveSoftware/gamescope), a frame around the game. Nothing is loaded into Roblox and none of its memory is read or changed. MangoHud runs in that frame too.
-
-On a laptop with two graphics cards the game runs on the fast one and the frame on the one your screen hangs on. That is on purpose: a frame on the other card can take the whole desktop down.
-
-![The Picture page, before and after](docs/picture.png)
+On a laptop with two graphics cards the game runs on the fast one and gamescope on the one your screen hangs on. That is on purpose: the other way round can take the whole desktop down.
 
 ## Install
 
@@ -55,7 +51,7 @@ Take the file for your system from the [latest release](https://github.com/Arary
 | Fedora | `sudo dnf install ./bachira-*.rpm` |
 | Debian 13, Ubuntu 26.04 | `sudo apt install ./bachira_*.deb` |
 
-The picture settings, MangoHud and low latency need `gamescope`, which not every Debian and Ubuntu has. `mangohud` is optional, for the numbers on the picture.
+MangoHud, low latency and limits need `gamescope`, which not every Debian and Ubuntu has. `mangohud` is optional, for the numbers on the picture.
 
 Or without a package, for your user only. You need Python 3.11 or newer, PySide6, gamescope and flatpak:
 
@@ -69,7 +65,6 @@ git clone https://github.com/Araryarch67/Bachira && cd Bachira && ./install.sh
 
 ```
 bachira play                 opens Roblox
-bachira preset monster       light, natural, clear or monster
 bachira --help
 ```
 

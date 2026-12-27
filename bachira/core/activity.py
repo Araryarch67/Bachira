@@ -81,13 +81,6 @@ def shown():
     return {"now": dress(d["now"]), "before": [dress(x) for x in d["before"]]}
 
 
-def example():
-    """a picture to try the sliders on: the game played last"""
-    d = book()
-    last = d["now"] or next(iter(d["before"]), None)
-    return games.about(last["place"] if last else games.SAMPLE)["picture"]
-
-
 def forget():
     files.write(BOOK, json.dumps({"now": book()["now"], "before": []}))
 

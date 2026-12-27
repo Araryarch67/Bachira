@@ -15,7 +15,6 @@ _data = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 MINE = _data / "bachira"
 STATE = MINE / "state.json"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache") / "bachira"
-SHADERS = HOME / ".local/share/gamescope/reshade/Shaders"      # gamescope looks here and nowhere else, whatever XDG says
 APPS = _data / "applications"
 
 

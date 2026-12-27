@@ -13,7 +13,16 @@ Page {
 
     Panel {
         Line { name: "Use flags"; note: "Off: Roblox gets none of them. They are kept here"; Toggle { checked: App.state.managed; onToggled: App.set("manage", [checked]) } }
-        Line { name: "Show those of the Picture page"; Toggle { id: presets; checked: true } }
+        Line { name: "List those of the choices below too"; Toggle { id: presets; checked: true } }
+    }
+    Panel {
+        title: "What Roblox draws"; note: "The higher, the clearer and the more work for the graphics card"
+        enabled: App.state.managed; opacity: enabled ? 1 : 0.5
+        Line { name: "All at once"; Pick { options: App.state.sets.map(s => s.name); at: App.state.sets.findIndex(s => s.id === App.state.set); onPicked: i => App.set("together", [App.state.sets[i].id]) } }
+        Repeater {
+            model: App.state.choices
+            Line { id: l; required property var modelData; name: modelData.name; note: modelData.note; Pick { options: l.modelData.options; at: App.state.picked[l.modelData.id]; onPicked: i => App.set("choose", [l.modelData.id, i]) } }
+        }
     }
     RowLayout {
         Layout.fillWidth: true; spacing: 8
@@ -21,7 +30,7 @@ Page {
         Push { text: "Add"; sign: "add"; main: true; onClicked: add.open() }
         Push { text: "Paste JSON"; onClicked: { json.text = ""; many.open() } }
         Push { text: "Copy JSON"; onClicked: App.ask("flag_text", [], t => App.copy(t)) }
-        Push { text: "Reset"; quiet: true; onClicked: confirm.ask("Remove all flags?", "Those of the Picture page go too. Roblox then decides everything itself.", "Remove", () => App.set("flag_reset", [])) }
+        Push { text: "Reset"; quiet: true; onClicked: confirm.ask("Remove all flags?", "The choices above go too. Roblox then decides everything itself.", "Remove", () => App.set("flag_reset", [])) }
     }
     Column {
         Layout.fillWidth: true; spacing: 6

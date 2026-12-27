@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]).resolve()
-PAGES = ["", "activity", "picture", "flags", "look", "settings", "start window"]
+PAGES = ["", "activity", "flags", "look", "settings", "start window"]
 ONE = """
 import sys
 sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True

@@ -9,7 +9,7 @@ if [ "${1:-}" = --remove ]; then
     if [ -x "$app/bin/bachira" ]; then "$app/bin/bachira" back || true; fi       # Roblox gets its own fonts and pointer back
     if [ "$(xdg-mime query default x-scheme-handler/roblox 2>/dev/null)" = bachira-link.desktop ]; then xdg-mime default org.vinegarhq.Sober.desktop x-scheme-handler/roblox x-scheme-handler/roblox-player || true; fi
     rm -rf "$app"
-    rm -f "$bin/bachira" "$apps/bachira.desktop" "$apps/bachira-link.desktop" "$icons/bachira.svg" "$HOME/.local/share/gamescope/reshade/Shaders/Bachira.fx"
+    rm -f "$bin/bachira" "$apps/bachira.desktop" "$apps/bachira-link.desktop" "$icons/bachira.svg"
     menu
     echo "Bachira is gone. Sober and Roblox are still here. Your settings are in $share/bachira"
     exit

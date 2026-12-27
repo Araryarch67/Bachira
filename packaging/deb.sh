@@ -7,7 +7,7 @@ bash "$here/stage.sh" "$root"
 install -Dm644 "$here/../LICENSE" "$root/usr/share/doc/bachira/copyright"; rm -r "$root/usr/share/licenses"
 mkdir "$root/DEBIAN"
 qml=$(printf ', qml6-module-qtquick%s' '' -controls -dialogs -effects -layouts -shapes -templates -window)
-# gamescope is not in every Debian and Ubuntu, and Bachira runs without it, only without the picture settings
+# gamescope is not in every Debian and Ubuntu, and Bachira runs without it, only without MangoHud and limits
 cat > "$root/DEBIAN/control" <<X
 Package: bachira
 Version: $v
@@ -21,6 +21,6 @@ Depends: python3 (>= 3.11), python3-pyside6.qtcore, python3-pyside6.qtgui, pytho
 Recommends: gamescope, mangohud, pulseaudio-utils, libnotify-bin
 Description: Corestrap alternative for Linux, on top of Sober
  A Roblox launcher with flags, mods, fonts, pointers, earlier servers,
- MangoHud, low latency and picture settings.
+ MangoHud, low latency and sharper lines.
 X
 dpkg-deb --root-owner-group --build "$root" "$dest/bachira_${v}_all.deb"

@@ -8,7 +8,6 @@ from .files import Bad
 from .web import ask
 
 KNOWN = paths.CACHE / "games.json"
-SAMPLE = "4924922222"            # for the example on the Picture page while nothing was played yet
 
 
 def _picture(universe):

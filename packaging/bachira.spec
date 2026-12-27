@@ -11,7 +11,7 @@ Requires:       python3 >= 3.11, python3-pyside6, qt6-qtdeclarative, qt6-qtsvg, 
 Recommends:     mangohud, pulseaudio-utils, libnotify
 
 %description
-A Roblox launcher with flags, mods, fonts, pointers, earlier servers, MangoHud, low latency and picture settings. Sober is installed from Flathub by Bachira itself.
+A Roblox launcher with flags, mods, fonts, pointers, earlier servers, MangoHud, low latency and sharper lines. Sober is installed from Flathub by Bachira itself.
 
 %install
 bash %{_src}/packaging/stage.sh %{buildroot}

@@ -1,28 +1,20 @@
-"""The picture. gamescope is a frame around the game: Roblox draws larger than the screen, the frame makes it finer, and a shader
-sharpens the finished picture. Roblox itself is not touched, it only sees a larger screen."""
+"""Screen, cards and speed, and the frame. The frame (gamescope) is only there while something needs it: MangoHud or a limit. It shows Roblox
+pixel for pixel; nothing is enlarged in it, because the mouse then no longer went as far as the hand."""
 import json
 import re
 import shutil
 from pathlib import Path
 
-from . import files, flags, paths
+from . import files
 from .files import Bad
 
-TEMPLATE = Path(__file__).resolve().parents[2] / "data/picture.fx"
-SCALES = [0.75, 1.0, 1.25, 1.5, 2.0]
-START = {"frame": True, "scale": 1.5, "sharp": 45, "clarity": 35, "color": 25, "depth": 20, "fps": 0, "quick": False, "hud": "off", "card": "auto"}
+START = {"fps": 0, "quick": False, "hud": "off", "card": "auto", "crisp": "off"}
 # what MangoHud shows. It runs beside the game in the frame (mangoapp), nothing of it is loaded into Roblox
 HUDS = {
     "off": ("Off", ""),
     "fps": ("FPS", "fps_only"),
     "more": ("More", "fps,frametime,frame_timing,gpu_stats,gpu_temp,cpu_stats,cpu_temp"),
     "all": ("Everything", "fps,frametime,frame_timing,gpu_stats,gpu_temp,gpu_power,gpu_core_clock,vram,cpu_stats,cpu_temp,cpu_power,ram,battery"),
-}
-PRESETS = {
-    "light": {"name": "Light", "note": "For long battery life and weak cards", "look": {"scale": 0.75, "sharp": 40, "clarity": 15, "color": 15, "depth": 10}, "flags": {"textures": 2, "edges": 0, "detail": 0, "level": 0, "grass": 1}},
-    "natural": {"name": "Natural", "note": "Finer, with the colors Roblox meant", "look": {"scale": 1.25, "sharp": 35, "clarity": 10, "color": 0, "depth": 0}, "flags": {"textures": 3, "edges": 2, "detail": 2, "level": 0, "grass": 0}},
-    "clear": {"name": "Clear", "note": "Crisp lines and clear shapes", "look": {"scale": 1.5, "sharp": 45, "clarity": 35, "color": 25, "depth": 20}, "flags": {"textures": 3, "edges": 2, "detail": 3, "level": 3, "grass": 2}},
-    "monster": {"name": "Monster", "note": "Everything your card can give", "look": {"scale": 2.0, "sharp": 55, "clarity": 50, "color": 40, "depth": 30}, "flags": {"textures": 3, "edges": 3, "detail": 3, "level": 3, "grass": 2}},
 }
 
 
@@ -31,21 +23,21 @@ def look():
 
 
 def change(**values):
+    from .crisp import LEVELS
     now = look()
     for k, v in values.items():
         if k not in START:
             raise Bad("There is no such setting")
-        if k in ("sharp", "clarity", "color", "depth"):
-            v = max(0, min(100, int(v)))
-        elif k == "scale":
-            v = min(SCALES, key=lambda s: abs(s - float(v)))
-        elif k == "fps":
+        if k == "fps":
             v = max(0, min(500, int(v)))
         elif k == "hud":
             if v not in HUDS:
                 raise Bad("There is no such setting")
             if v != "off" and not shutil.which("mangoapp"):
                 raise Bad("MangoHud is not installed")
+        elif k == "crisp":
+            if v not in LEVELS:
+                raise Bad("There is no such setting")
         elif k == "card":
             v = v if v in ("auto", "main") else "auto"
         else:
@@ -53,19 +45,6 @@ def change(**values):
         now[k] = v
     files.keep(look=now)
     return now
-
-
-def preset(name):
-    if name not in PRESETS:
-        raise Bad("There is no such preset")
-    p = PRESETS[name]
-    flags.choose(**p["flags"])
-    return change(frame=True, **p["look"])
-
-
-def which(now, picked):
-    """the preset that fits what is set, or nothing"""
-    return next((k for k, p in PRESETS.items() if all(now[a] == b for a, b in p["look"].items()) and all(picked[a] == b for a, b in p["flags"].items())), "")
 
 
 def screen():
@@ -85,14 +64,6 @@ def screen():
         except OSError:
             pass
     return 1920, 1080, 60, 1.0
-
-
-def shader(now):
-    n = {"zoom": max(1.0, now["scale"]), "sharp": now["sharp"] / 100 * 1.5, "clarity": now["clarity"] / 100 * 0.9, "color": now["color"] / 100 * 0.8, "depth": now["depth"] / 100 * 0.6}
-    text = TEMPLATE.read_text()
-    for k, v in n.items():
-        text = text.replace(f"@{k}@", f"{v:.4f}")
-    return text
 
 
 def nvidia():
@@ -129,8 +100,8 @@ def speeds(hz):
 
 def quick_speed(hz):
     """Low latency: half of a fast screen, 0 where that would be too slow. A card that has time left keeps no pictures waiting. Measured on a
-    240 Hz laptop at 3840x2400: 8.3 ms from the start of a picture to its end without a limit, 1.6 ms at 120. It helps only while the card
-    can do more than the limit."""
+    240 Hz laptop: 8.3 ms from the start of a picture to its end without a limit, 1.6 ms at 120. It helps only while the card can do more
+    than the limit."""
     return round(hz / 2) if hz >= 200 else 0
 
 
@@ -139,31 +110,25 @@ def pace(now, hz):
     return min([hz, *limits])
 
 
+def framed(now):
+    return now["hud"] != "off" or now["quick"] or bool(now["fps"])
+
+
 def size_of_menus(now, size=None):
-    """the frame looks like a large screen without scaling, so Roblox has to be told how large its menus should be"""
-    if not now["frame"]:
-        return {}
-    return {"SDL_VIDEO_X11_SCALING_FACTOR": f"{max(1.0, (size or screen())[3] * now['scale']):.2f}"}
+    """in the frame the screen looks unscaled, so Roblox has to be told how large its menus should be"""
+    return {"SDL_VIDEO_X11_SCALING_FACTOR": f"{(size or screen())[3]:.2f}"} if framed(now) else {}
 
 
 def frame(now, size=None):
     """the words before the command of the game"""
-    if not now["frame"]:
+    if not framed(now):
         return []
     if not shutil.which("gamescope"):
-        raise Bad("The picture settings need gamescope. Install it, or turn the frame off")
-    w, h, hz, zoom = size or screen()
-    a = ["gamescope", "-W", str(w), "-H", str(h), "-w", str(round(w * now["scale"] / 2) * 2), "-h", str(round(h * now["scale"] / 2) * 2), "-r", str(pace(now, hz)), "-f", "-F", "fsr" if now["scale"] < 1 else "linear"]
-    # while a game holds the pointer, gamescope counts its way in the pixels of the large picture: at 5120 on a 1600 wide desktop the camera
-    # turned 3.2 times too slowly. A free pointer is not touched by this
-    a += ["-s", f"{zoom * now['scale']:.2f}"]
+        raise Bad("MangoHud and limits need gamescope. Install it, or turn them off")
+    w, h, hz, _ = size or screen()
+    a = ["gamescope", "-W", str(w), "-H", str(h), "-w", str(w), "-h", str(h), "-r", str(pace(now, hz)), "-f"]
     if card := desktop_card():
         a += ["--prefer-vk-device", card]
-    if now["scale"] < 1:
-        a += ["--sharpness", str(round(20 - now["sharp"] / 5))]
-    if any(now[k] for k in ("sharp", "clarity", "color", "depth")):
-        files.write(paths.SHADERS / "Bachira.fx", shader(now))
-        a += ["--reshade-effect", "Bachira.fx"]
     if now["hud"] != "off" and shutil.which("mangoapp"):
         a = ["env", f"MANGOHUD_CONFIG=legacy_layout=0,font_size={round(h / 50)},background_alpha=0.4,round_corners=10,{HUDS[now['hud']][1]}", *a, "--mangoapp"]
     return [*a, "--"]

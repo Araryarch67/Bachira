@@ -18,11 +18,11 @@ Page {
     Panel {
         title: "Speed"
         Line { name: "Pictures per second"; note: "At most this many. Fewer keep the laptop cooler"; Pick { options: root.speeds.map(n => n ? String(n) : "No limit"); at: root.speeds.indexOf(App.state.look.fps); onPicked: i => App.set("look", ["fps", root.speeds[i]]) } }
-        Line { visible: App.state.quick > 0; name: "Low latency"; note: "Holds " + App.state.quick + " pictures per second, so that none wait in line. Needs Bachira's frame"; Toggle { checked: App.state.look.quick; onToggled: App.set("look", ["quick", checked]) } }
+        Line { visible: App.state.quick > 0; name: "Low latency"; note: "Holds " + App.state.quick + " pictures per second, so that none wait in line"; Toggle { checked: App.state.look.quick; onToggled: App.set("look", ["quick", checked]) } }
         Line { visible: App.state.nvidia; name: "Graphics card"; note: App.state.card ? "Last time: " + App.state.card : ""; Pick { options: ["NVIDIA", "The saving one"]; at: App.state.look.card === "main" ? 1 : 0; onPicked: i => App.set("look", ["card", i ? "main" : "auto"]) } }
     }
     Panel {
-        title: "Numbers on the picture"; note: "MangoHud, beside the game and not in it. " + (App.state.hud_there ? "Needs Bachira's frame" : "Not installed yet: it is called mangohud")
+        title: "Numbers on the picture"; note: "MangoHud, beside the game and not in it. " + (App.state.hud_there ? "" : "Not installed yet: it is called mangohud")
         Line { name: "Show"; Pick { enabled: App.state.hud_there; opacity: enabled ? 1 : 0.5; options: App.state.huds.map(h => h.name); at: App.state.huds.findIndex(h => h.id === App.state.look.hud); onPicked: i => App.set("look", ["hud", App.state.huds[i].id]) } }
     }
     Panel {
@@ -32,7 +32,7 @@ Page {
     }
     Panel {
         title: "Starting"
-        Line { name: "Links on roblox.com"; note: "The Play button in the browser starts Roblox with Bachira's picture"; Toggle { checked: App.state.links; onToggled: App.set("links", [checked]) } }
+        Line { name: "Links on roblox.com"; note: "The Play button in the browser opens Bachira"; Toggle { checked: App.state.links; onToggled: App.set("links", [checked]) } }
         Switch_ { key: "confirm"; name: "Ask before leaving a game"; note: "When another one is started while Roblox is open" }
         Line { name: "Start window"; note: "Shown while Roblox loads"; Pick { options: ["None", "Honey", "Strip", "Black", "Classic"]; at: root.styles.indexOf(root.prefs.start); onPicked: i => App.set("prefer", ["start", root.styles[i]]) } }
         Line { visible: root.prefs.start !== "off"; name: "Its title"; Field { width: 240; text: root.prefs.title; placeholderText: "Starting Roblox"; onEditingFinished: if (text !== root.prefs.title) App.set("prefer", ["title", text]) } }

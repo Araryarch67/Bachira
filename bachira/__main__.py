@@ -3,7 +3,6 @@ bachira play [PLACE [SERVER]]  starts Roblox, or a game right away; a link from 
 bachira studio                 opens Roblox Studio, and gets it (Vinegar) first when it is missing
 bachira report                 writes a file that helps to find out what is wrong
 bachira stop                   closes Roblox
-bachira preset NAME            light, natural, clear or monster
 bachira install                gets Roblox (Sober) from Flathub
 bachira back                   gives Roblox its own fonts, pointer and sounds back
 bachira settle                 puts fonts, pointer and packs back in place"""
@@ -16,10 +15,10 @@ from .core.files import Bad
 def main():
     what, *rest = sys.argv[1:] or [""]
     try:
-        if what in ("", "activity", "picture", "flags", "look", "settings"):
+        if what in ("", "activity", "flags", "look", "settings"):
             from .app import show
             return show(what)
-        from .core import activity, graphics, mods, play, prefs, report, setup, sober
+        from .core import activity, crisp, mods, play, prefs, report, setup, sober
         if what == "play":
             place = rest[0] if rest else ""
             play.link(place, *rest[1:2])
@@ -41,9 +40,8 @@ def main():
             print(report.make())
         elif what == "stop":
             play.stop()
-        elif what == "preset" and rest:
-            graphics.preset(rest[0])
-            print(graphics.PRESETS[rest[0]]["name"])
+        elif what == "crisp" and rest:
+            crisp.off() if rest[0] == "off" else crisp.watch(rest[0])
         elif what == "install":
             setup.install(lambda part, words: print(f"\r{words}  {part:.0%}   ", end="", flush=True))
             print("\nReady. Open Roblox once to finish: bachira play")

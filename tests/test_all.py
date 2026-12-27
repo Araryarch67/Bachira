@@ -15,7 +15,7 @@ HOME = Path(BOX.name)
 os.environ.update(HOME=str(HOME), XDG_DATA_HOME=str(HOME / ".local/share"), XDG_CACHE_HOME=str(HOME / ".cache"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.dont_write_bytecode = True
-from bachira.core import activity, cursor, editor, files, flags, graphics, mods, paths, play, prefs, report, setup, sober, sound  # noqa: E402
+from bachira.core import activity, crisp, cursor, editor, files, flags, graphics, mods, paths, play, prefs, report, setup, sober, sound  # noqa: E402
 from bachira.core.files import Bad  # noqa: E402
 
 FONTS = ["Builder.otf", "RobloxEmoji.ttf", "TwemojiMozilla.ttf", "NotoSansThai.ttf", "Gotham.ttf"]
@@ -98,33 +98,48 @@ class Sound(Box):
         self.assertEqual(sound.env(), {"PULSE_SINK": "a"})
         with mock.patch.object(files, "run", return_value=(127, "")):
             self.assertEqual(sound.shown()["speaker"]["devices"][-1]["name"], "Not connected right now")
-            graphics.change(frame=False)
             self.assertIn("--env=PULSE_SINK=a", play.command())
 
 
 class Picture(Box):
-    def test_presets(self):
-        for name in graphics.PRESETS:
-            graphics.preset(name)
-            self.assertEqual(graphics.which(graphics.look(), flags.current()), name)
-        self.bad(graphics.preset, "none")
+    def test_sets(self):
+        for name in flags.SETS:
+            flags.together(name)
+            self.assertEqual(flags.which(flags.current()), name)
+        self.bad(flags.together, "none")
 
     def test_frame(self):
-        with mock.patch("shutil.which", return_value="/usr/bin/gamescope"):
-            graphics.change(scale=1.5, fps=120)
-            a = graphics.frame(graphics.look(), (2560, 1600, 240, 1.6))
-            self.assertEqual(a[a.index("-w") + 1:][:3], ["3840", "-h", "2400"])
-            self.assertIn("Bachira.fx", a)
-            self.assertNotIn("@", re.sub(r"//.*", "", (paths.SHADERS / "Bachira.fx").read_text()))
-            graphics.change(frame=False)
-            self.assertEqual(graphics.frame(graphics.look()), [])
+        """only while something needs it, and pixel for pixel, so that the mouse stays as it is"""
+        size = (2560, 1600, 240, 1.6)
+        self.assertEqual(graphics.frame(graphics.START, size), [])
+        with mock.patch("shutil.which", return_value="/usr/bin/x"):
+            a = graphics.frame(graphics.START | {"fps": 120}, size)
+            self.assertEqual([a[a.index(x) + 1] for x in ("-W", "-w", "-H", "-h", "-r")], ["2560", "2560", "1600", "1600", "120"])
+            self.assertNotIn("-s", a)
         with mock.patch("shutil.which", return_value=None):
-            graphics.change(frame=True)
-            self.bad(graphics.frame, graphics.look())
+            self.bad(graphics.frame, graphics.START | {"fps": 120}, size)
+
+    def test_crisp(self):
+        said = []
+        def run(*a, **k):
+            said.append(a)
+            if "getoption" in a:
+                return 0, json.dumps({"str": mine})
+            return 0, json.dumps({"fullscreen": 2, "class": paths.APP}) if "activewindow" in a else "ok"
+        mine = "/somebody/else.frag"
+        with mock.patch.object(files, "run", run), mock.patch.object(crisp, "there", return_value=True):
+            crisp.watch("soft")
+            crisp.off()
+            self.assertFalse([a for a in said if "eval" in a])
+            mine = str(crisp.FILE)
+            crisp.off()
+            self.assertIn('screen_shader = ""', said[-1][-1])
+        self.assertNotIn("@", crisp.TEXT.replace("@much@", ""))
 
     def test_frame_on_the_card_of_the_screen(self):
         """a frame on the other card froze the whole desktop once"""
         with mock.patch("shutil.which", return_value="/usr/bin/x"), mock.patch.object(graphics, "desktop_card", return_value="8086:7d67"), mock.patch.object(graphics, "nvidia", return_value=True):
+            graphics.change(hud="fps")
             a = play.command()
         self.assertEqual(a[a.index("--prefer-vk-device") + 1], "8086:7d67")
         self.assertFalse([x for x in a[:a.index("--")] if "NV" in x])
@@ -142,11 +157,10 @@ class Picture(Box):
 
     def test_menus_keep_their_size(self):
         with mock.patch("shutil.which", return_value="/usr/bin/x"), mock.patch.object(graphics, "screen", return_value=(2560, 1600, 240, 1.6)):
-            graphics.change(scale=1.5)
+            graphics.change(hud="fps")
             a = play.command()
-            self.assertIn("--env=SDL_VIDEO_X11_SCALING_FACTOR=2.40", a)
-            self.assertEqual(a[a.index("-s") + 1], "2.40")
-            graphics.change(frame=False)
+            self.assertIn("--env=SDL_VIDEO_X11_SCALING_FACTOR=1.60", a)
+            graphics.change(hud="off")
             self.assertNotIn("SCALING", " ".join(play.command()))
 
     def test_hud(self):
@@ -160,18 +174,8 @@ class Picture(Box):
             self.bad(graphics.change, hud="all")
 
     def test_limits(self):
-        self.assertEqual(graphics.change(sharp=900, scale=9)["sharp"], 100)
-        self.assertEqual(graphics.look()["scale"], 2.0)
+        self.assertEqual(graphics.change(fps=9000)["fps"], 500)
         self.bad(graphics.change, wrong=1)
-
-    def test_example_is_the_same_picture(self):
-        """the numbers of the shader in the window are those of the one in the game"""
-        data = paths.ROOT / "data"
-        def numbers(name, start, end):
-            t = (data / name).read_text()
-            t = re.sub(r"//.*", "", t[t.index(start):t.index(end)]).replace(", 0.0, 1.0)", ")")      # clamp(x, 0.0, 1.0) is saturate(x)
-            return [float(x) for x in re.findall(r"(?<![\w.])\d+\.\d+", t)]
-        self.assertEqual(numbers("picture.fx", "float room", "float grain"), numbers("preview.frag", "float room", "fragColor = vec4(clamp"))
 
 
 class Mods(Box):
@@ -292,7 +296,6 @@ class Start(Box):
         with mock.patch.object(sober, "installed", return_value=True), mock.patch.object(sober, "running", return_value=True), mock.patch.object(play, "stop") as stop, mock.patch.object(play, "beside") as beside:
             self.bad(play.start, "12")
             stop.assert_not_called()
-            graphics.change(frame=False)
             play.start("12", instead=True)
             stop.assert_called_once()
             self.assertEqual([c.args[0] for c in beside.call_args_list], ["game", "watch", "start"])

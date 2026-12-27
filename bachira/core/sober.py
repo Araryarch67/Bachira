@@ -6,7 +6,7 @@ from .files import Bad, run, write
 
 SWITCHES = {
     "server_location_indicator_enabled": ("Where the server is", "Says the place when you join"),
-    "enable_hidpi": ("Sharp on dense screens", "Draws every pixel of your screen when Bachira's frame is off"),
+    "enable_hidpi": ("Sharp on dense screens", "Draws every pixel of your screen"),
     "enable_gamemode": ("GameMode", "The processor gives the game priority"),
     "close_on_leave": ("Close after a game", "Leaving a game closes Roblox"),
     "discord_rpc_enabled": ("Show on Discord", "Your friends see what you play"),

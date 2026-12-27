@@ -25,6 +25,12 @@ CHOICES = {
     "scaling": ("Dense screens", "Whether the scale of the screen may make the picture coarser", [("Roblox decides", {}), ("Full quality", {"DFFlagDisableDPIScale": True})]),
     "grass": ("Grass", "", [("Roblox decides", {}), ("Off", {"FIntFRMMaxGrassDistance": 0, "FIntFRMMinGrassDistance": 0}), ("Far", {"FIntFRMMaxGrassDistance": 500, "FIntFRMMinGrassDistance": 300})]),
 }
+# all of them at once
+SETS = {
+    "roblox": ("Roblox decides", dict.fromkeys(CHOICES, 0)),
+    "fast": ("Fast", {"textures": 2, "edges": 0, "detail": 1, "level": 1, "scaling": 0, "grass": 1}),
+    "best": ("Best", {"textures": 3, "edges": 3, "detail": 3, "level": 3, "scaling": 1, "grass": 2}),
+}
 OURS = {f for _, _, options in CHOICES.values() for _, flags in options for f in flags}
 
 
@@ -37,6 +43,16 @@ def current():
         now = {k: v for k, v in have.items() if k in mine}
         out[key] = next((i for i, (_, flags) in enumerate(options) if flags == now), -1)
     return out
+
+
+def which(picked):
+    return next((k for k, (_, s) in SETS.items() if s == picked), "")
+
+
+def together(name):
+    if name not in SETS:
+        raise Bad("There is no such choice")
+    choose(**SETS[name][1])
 
 
 def choose(**picks):

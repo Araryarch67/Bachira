@@ -33,9 +33,11 @@ def command(place="", server=""):
     return [*graphics.frame(now, size), "flatpak", "run", *(f"--env={k}={v}" for k, v in env.items()), paths.APP, *link(place, server)]
 
 
-def beside(name, a, log=None):
+def beside(name, a, log=None, after=None):
     """runs something that lives on when this window is closed"""
     out = [f"--property=StandardOutput=truncate:{log}", f"--property=StandardError=append:{log}"] if log else []
+    if after:                           # also when it is ended the hard way
+        out.append("--property=ExecStopPost=" + " ".join(after))
     if files.run("systemd-run", "--user", "--collect", "--quiet", f"--unit=bachira-{name}", f"--description=Bachira {name}", *out, "--", *a)[0]:
         with open(log or os.devnull, "w") as f:
             subprocess.Popen(a, stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
@@ -72,6 +74,8 @@ def start(place="", server="", instead=False, splash=True):
     log.parent.mkdir(parents=True, exist_ok=True)
     beside("game", a, log)
     beside("watch", [str(paths.SELF), "watch"])
+    if (level := graphics.look()["crisp"]) != "off":
+        beside("crisp", [str(paths.SELF), "crisp", level], after=[str(paths.SELF), "crisp", "off"])
     if splash and prefs.prefs()["start"] != "off":
         beside("start", [str(paths.SELF), "splash"])
 

@@ -2,7 +2,10 @@
 
 ## 0.1.1
 
-- The camera turns as fast as without Bachira. It was slower the larger the picture was drawn.
+- The Picture page is gone. Drawing larger than the screen changed the size of menus and the speed of the mouse. Roblox now runs as Sober starts it, at every pixel of your screen.
+- **Quality** in one click on the Play page: Roblox decides, Fast or Best. The single choices are on the Flags page.
+- **Sharper lines** on Hyprland, off at first: drawn by the desktop while Roblox is fullscreen.
+- MangoHud, low latency and limits still use gamescope, now pixel for pixel, with menus of the right size.
 
 ## 0.1.0
 

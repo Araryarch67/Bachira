@@ -20,7 +20,7 @@ ApplicationWindow {
         Column {
             visible: !win.welcome; x: 12; y: 92; width: parent.width - 24; spacing: 4
             Repeater {
-                model: [["play", "Play"], ["activity", "Activity"], ["picture", "Picture"], ["flags", "Flags"], ["look", "Look"], ["settings", "Settings"]]
+                model: [["play", "Play"], ["activity", "Activity"], ["flags", "Flags"], ["look", "Look"], ["settings", "Settings"]]
                 AbstractButton {
                     id: n
                     required property var modelData
@@ -45,7 +45,7 @@ ApplicationWindow {
     Loader {
         anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
         active: App.ready
-        source: win.welcome ? "pages/Welcome.qml" : { play: "pages/Play.qml", activity: "pages/Activity.qml", flags: "pages/Flags.qml", picture: "pages/Picture.qml", look: "pages/Look.qml", settings: "pages/Settings.qml" }[App.page]
+        source: win.welcome ? "pages/Welcome.qml" : { play: "pages/Play.qml", activity: "pages/Activity.qml", flags: "pages/Flags.qml", look: "pages/Look.qml", settings: "pages/Settings.qml" }[App.page]
         onLoaded: arrive.restart()
         NumberAnimation on opacity { id: arrive; from: 0; to: 1; duration: 160 }
     }
