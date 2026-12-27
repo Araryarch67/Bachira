@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-Bachira is now written in Rust. It looks the same, keeps your settings, needs no Python any more, and its window takes about 40% less memory.
+Bachira is now written in Rust. It looks the same, keeps your settings, needs no Python any more, and its window takes about a third less memory.
 
 New, to make Sober better:
 
