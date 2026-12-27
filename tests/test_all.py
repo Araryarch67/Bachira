@@ -143,7 +143,9 @@ class Picture(Box):
     def test_menus_keep_their_size(self):
         with mock.patch("shutil.which", return_value="/usr/bin/x"), mock.patch.object(graphics, "screen", return_value=(2560, 1600, 240, 1.6)):
             graphics.change(scale=1.5)
-            self.assertIn("--env=SDL_VIDEO_X11_SCALING_FACTOR=2.40", play.command())
+            a = play.command()
+            self.assertIn("--env=SDL_VIDEO_X11_SCALING_FACTOR=2.40", a)
+            self.assertEqual(a[a.index("-s") + 1], "2.40")
             graphics.change(frame=False)
             self.assertNotIn("SCALING", " ".join(play.command()))
 

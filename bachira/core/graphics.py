@@ -152,8 +152,11 @@ def frame(now, size=None):
         return []
     if not shutil.which("gamescope"):
         raise Bad("The picture settings need gamescope. Install it, or turn the frame off")
-    w, h, hz, _ = size or screen()
+    w, h, hz, zoom = size or screen()
     a = ["gamescope", "-W", str(w), "-H", str(h), "-w", str(round(w * now["scale"] / 2) * 2), "-h", str(round(h * now["scale"] / 2) * 2), "-r", str(pace(now, hz)), "-f", "-F", "fsr" if now["scale"] < 1 else "linear"]
+    # while a game holds the pointer, gamescope counts its way in the pixels of the large picture: at 5120 on a 1600 wide desktop the camera
+    # turned 3.2 times too slowly. A free pointer is not touched by this
+    a += ["-s", f"{zoom * now['scale']:.2f}"]
     if card := desktop_card():
         a += ["--prefer-vk-device", card]
     if now["scale"] < 1:

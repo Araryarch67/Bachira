@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The camera turns as fast as without Bachira. It was slower the larger the picture was drawn.
+
 ## 0.1.0
 
 The first release: a Corestrap alternative for Linux, on top of [Sober](https://sober.vinegarhq.org).
