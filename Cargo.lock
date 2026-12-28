@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "bachira-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "libc",
@@ -58,7 +58,7 @@ dependencies = [
 
 [[package]]
 name = "bachira-window"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "bachira-core",
  "cc",

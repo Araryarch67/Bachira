@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - **Studio** has a page of its own: get it, open and close it, update Vinegar, and choose how it draws, GameMode and Discord.
 - Studio is as large as the rest of the desktop on Hyprland, and runs on the fast graphics card on laptops where Vinegar takes the slow one.
