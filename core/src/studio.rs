@@ -245,7 +245,10 @@ pub fn bridge() -> Res<Vec<String>> {
     let Some(server) = server(&version) else { return bad("This version of Studio has no MCP server. Close Studio and open it again, so that it gets updated") };
     let set = [format!("WINEPREFIX={}", data().join("prefixes/studio").display()), "WINEDEBUG=-all".into(), "WINEDLLOVERRIDES=winemenubuilder.exe,mscoree,mshtml=".into()];
     let text = |p: &Path| p.to_string_lossy().into_owned();
-    Ok(["flatpak".into(), "enter".into(), number.to_string(), "env".into()].into_iter().chain(set).chain([text(&wine()), text(&server)]).collect())
+    // `flatpak enter` takes over everything Studio was started with. These Wine only means for the program itself: with them, the next
+    // one looks for a connection it does not have, and stops with "Bad server socket"
+    let without = ["WINESERVERSOCKET", "WINELOADERNOEXEC", "WINEPRELOADRESERVE"].map(|v| format!("--unset={v}"));
+    Ok(["flatpak".into(), "enter".into(), number.to_string(), "env".into()].into_iter().chain(without).chain(set).chain([text(&wine()), text(&server)]).collect())
 }
 
 /// Hands everything on, line by line. Studio looks for its server every three seconds, and a tool that is asked for earlier would answer

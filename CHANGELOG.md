@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- AI programs reach Studio again when `bachira mcp` stopped with "Bad server socket".
+
 ## 0.3.0
 
 - **Studio** has a page of its own: get it, open and close it, update Vinegar, and choose how it draws, GameMode and Discord.

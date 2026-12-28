@@ -51,10 +51,11 @@ fn the_way_into_studio() {
     files::write(&data.join("versions/version-aa11/StudioMCP.exe"), "").unwrap();
     let a = studio::bridge().unwrap();
     assert_eq!(a[..4], ["flatpak", "enter", "42", "env"]);
-    assert_eq!(a[4], format!("WINEPREFIX={}", data.join("prefixes/studio").display()));
-    assert_eq!(a[7..], [data.join("kombucha/bin/wine"), data.join("versions/version-aa11/StudioMCP.exe")].map(|p| p.display().to_string()));
+    assert_eq!(a[4..7], ["--unset=WINESERVERSOCKET", "--unset=WINELOADERNOEXEC", "--unset=WINEPRELOADRESERVE"]);
+    assert_eq!(a[7], format!("WINEPREFIX={}", data.join("prefixes/studio").display()));
+    assert_eq!(a[10..], [data.join("kombucha/bin/wine"), data.join("versions/version-aa11/StudioMCP.exe")].map(|p| p.display().to_string()));
     files::write(&vinegar().join("config/vinegar/config.toml"), "[studio]\nwineroot = \"/opt/wine\"\n").unwrap();
-    assert_eq!(studio::bridge().unwrap()[7], "/opt/wine/bin/wine");
+    assert_eq!(studio::bridge().unwrap()[10], "/opt/wine/bin/wine");
 }
 
 #[test]
