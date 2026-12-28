@@ -22,6 +22,7 @@ pub mod paths;
 pub mod play;
 pub mod prefs;
 pub mod report;
+pub mod rights;
 pub mod run;
 pub mod setup;
 pub mod setups;

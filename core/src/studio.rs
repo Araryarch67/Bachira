@@ -3,7 +3,7 @@
 use std::fs;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
@@ -11,7 +11,7 @@ use regex_lite::Regex;
 use serde_json::{Value, json};
 use toml_edit::{DocumentMut, Item, Table, TableLike, value};
 
-use crate::run::{self, run};
+use crate::run;
 use crate::setup::{self, Tell};
 use crate::{Bad, Res, bad, files, flatpak, graphics, harness, hypr, paths};
 
@@ -179,6 +179,10 @@ pub fn prepare() -> Res {
     if process().is_some() {
         return Ok(()); // one more window of the Studio that is open
     }
+    // the next one would wait for the same thing, and hang as well
+    if flatpak::left(VINEGAR) {
+        stop()?;
+    }
     let due = due();
     // Vinegar has read its settings already, and Wine would write its registry over ours
     if !due.is_empty() && flatpak::running(VINEGAR) {
@@ -204,8 +208,10 @@ fn vinegar(words: &[&str]) -> Res {
     run::start(&a, None).map(|_| ()).map_err(Bad::from)
 }
 
-pub fn stop() {
-    run(&["flatpak", "kill", VINEGAR]);
+const HELD: &str = "Studio is closed, but the system does not let go of it. Mostly the graphics driver hangs then. Only restarting the computer helps, so save your other work first";
+
+pub fn stop() -> Res {
+    if flatpak::end(VINEGAR) { Ok(()) } else { bad(HELD) }
 }
 
 /// the Studio that is open: its number, and the version it was started from
@@ -266,10 +272,14 @@ pub fn hand_on(mut from: impl BufRead, mut to: impl Write, since: Instant, first
     Ok(())
 }
 
+pub fn connect(out: Stdio) -> Res<Child> {
+    let a = bridge()?;
+    Ok(Command::new(&a[0]).args(&a[1..]).stdin(Stdio::piped()).stdout(out).spawn()?)
+}
+
 /// connects the program that started this one with Studio, until one of them goes
 pub fn serve() -> Res<u8> {
-    let a = bridge()?;
-    let mut p = Command::new(&a[0]).args(&a[1..]).stdin(Stdio::piped()).spawn()?;
+    let mut p = connect(Stdio::inherit())?;
     let Some(to) = p.stdin.take() else { return bad("That did not work") };
     let since = Instant::now();
     std::thread::spawn(move || hand_on(std::io::stdin().lock(), to, since, Duration::from_millis(3500)));
@@ -283,7 +293,7 @@ pub fn shown() -> Value {
     let get = |key| part(&d).and_then(|t| t.get(key));
     let renderer = get("renderer").and_then(Item::as_str).filter(|_| get("dxvk").is_none()).unwrap_or(RENDERERS[0].0);
     json!({
-        "there": installed(), "open": at.is_some(), "running": at.is_some() || flatpak::running(VINEGAR), "trouble": trouble,
+        "there": installed(), "open": at.is_some(), "running": at.is_some() || flatpak::running(VINEGAR), "held": if at.is_none() && flatpak::left(VINEGAR) { HELD } else { "" }, "trouble": trouble,
         "size": size().to_string(), "sizes": SIZES.iter().map(|n| json!({ "id": n.to_string(), "name": if *n == 0 { "Like the desktop".into() } else { format!("{n}%") } })).collect::<Vec<_>>(),
         "saving": saving(), "plain": plain(), "cards": graphics::nvidia(),
         "renderer": renderer, "renderers": RENDERERS.iter().map(|r| json!({ "id": r.0, "name": r.1 })).collect::<Vec<_>>(),

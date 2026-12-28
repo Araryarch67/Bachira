@@ -16,6 +16,7 @@ mod better;
 mod graphics;
 mod harness;
 mod mods;
+mod rights;
 mod settings;
 mod start;
 mod studio;

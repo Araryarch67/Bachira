@@ -122,3 +122,24 @@ fn tools_wait_for_studio() {
     assert!(long("{\"method\":\"initialize\"}\n{\"method\":\"tools/list\"}\n") < 50);
     assert!(long("{\"method\":\"tools/call\"}\n{\"method\":\"tools/call\"}") >= 60);
 }
+
+#[test]
+fn closed_for_good() {
+    let _h = home();
+    let said = programs(|_| (0, String::new()));
+    let group = |n: &str| paths::home().join("cgroup/app-org.vinegarhq.Vinegar.slice").join(n);
+    let (ours, other) = (group("app-flatpak-org.vinegarhq.Vinegar-12.scope"), group("app-flatpak-org.vinegarhq.VinegarX-1.scope"));
+    for g in [&ours, &other] {
+        files::write(&g.join("cgroup.events"), "populated 1\nfrozen 0\n").unwrap();
+    }
+    assert_ne!(studio::shown()["held"], "");
+    assert!(studio::stop().is_err()); // it says so when something stays
+    assert!(studio::prepare().is_err()); // and does not start another one on top
+    assert!(said.borrow().iter().any(|s| s == "flatpak kill org.vinegarhq.Vinegar"));
+    assert_eq!(fs::read_to_string(ours.join("cgroup.kill")).unwrap(), "1");
+    assert!(!other.join("cgroup.kill").exists());
+    files::write(&ours.join("cgroup.events"), "populated 0\nfrozen 0\n").unwrap();
+    assert_eq!(studio::shown()["held"], "");
+    studio::stop().unwrap();
+    studio::prepare().unwrap();
+}

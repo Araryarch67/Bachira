@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- **What AI may do**, on the Studio page: shows whether the game is published, and whether AI programs may upload, publish, sell and more. Each is a switch, and only you can turn it on.
+- **Close** ends everything of Studio, and tells when a hanging graphics driver holds on to it. Studio is then not started a second time on top.
+
 ## 0.3.1
 
 - AI programs reach Studio again when `bachira mcp` stopped with "Bad server socket".

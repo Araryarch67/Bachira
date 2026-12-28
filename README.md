@@ -84,6 +84,7 @@ Studio has an MCP server of its own, with which an AI program can read and chang
 
 1. Open Studio, and there once: Assistant, Assistant Settings, MCP Servers, **Enable Studio as MCP server**.
 2. In Bachira, on the Studio page, turn on the programs you use. It knows Claude Code, Claude Desktop, Codex, Gemini CLI, Antigravity, opencode, Cursor, VS Code, Windsurf, Copilot CLI and Qwen Code, and shows those that are installed. For any other, press **Copy** and put what you get into its MCP settings: the command is `bachira mcp`, over stdio.
+3. Under **What AI may do**, choose what is allowed in the game that is open, such as uploading. Roblox keeps this for each game, so the game has to be published first: in Studio, File, Publish to Roblox. The folders to upload from are chosen in Studio: Start Page, Background agents, Permissions.
 3. Start that program anew while Studio is open.
 
 Save your work first: with Vinegar from Flathub, Studio has [frozen for some people](https://github.com/vinegarhq/vinegar/issues/1013) when a program connects. Bachira connects with `flatpak enter`, as the makers of Vinegar advise there. Only Vinegar from Flathub is supported.

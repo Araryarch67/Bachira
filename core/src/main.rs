@@ -65,6 +65,8 @@ fn go(what: &str, rest: &[String]) -> Res<u8> {
         }
         "settle" => mods::Mods::read().settle()?,
         "back" => mods::back()?,
+        // an AI program can start this too, and must not agree to its own wishes
+        "ask" if word(0) == "studio_allow" => return Err(Bad("This is agreed to in the window only: Studio, What AI may do".into())),
         "ask" => println!("{}", ask::answer(word(0), if rest.len() > 1 { word(1) } else { "[]" }, &mut |_, _| {})),
         "--version" | "-V" => println!("Bachira {VERSION}"),
         "help" | "--help" | "-h" => help(),

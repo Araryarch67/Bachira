@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use crate::run::{both, run, which};
 use crate::setup::Tell;
 use crate::{
-    Bad, Res, VERSION, activity, bad, bus, checkup, editor, extras, flags, graphics, harness, hypr, links, logs, mods, paths, play, prefs, report, setup, setups, sober, sound, status, studio,
+    Bad, Res, VERSION, activity, bad, bus, checkup, editor, extras, flags, graphics, harness, hypr, links, logs, mods, paths, play, prefs, report, rights, setup, setups, sober, sound, status, studio,
     versions,
 };
 
@@ -47,7 +47,7 @@ fn open(what: &str) -> Res {
 
 /// these only look, so they need not wait for one another
 pub fn looks(what: &str) -> bool {
-    matches!(what, "state" | "running" | "activity" | "flag_text" | "report" | "stage" | "open" | "status" | "checkup" | "versions" | "studio_shown")
+    matches!(what, "state" | "running" | "activity" | "flag_text" | "report" | "stage" | "open" | "status" | "checkup" | "versions" | "studio_shown" | "studio_rights")
 }
 
 pub fn ask(what: &str, args: &Value, tell: Tell) -> Res<Value> {
@@ -122,10 +122,9 @@ pub fn ask(what: &str, args: &Value, tell: Tell) -> Res<Value> {
         "studio_manage" => none(studio::manage()),
         "studio_update" => none(setup::install(studio::VINEGAR, true, tell)),
         "studio_tie" => none(harness::tie(a, is(1))),
-        "studio_stop" => {
-            studio::stop();
-            Ok(Value::Null)
-        }
+        "studio_rights" => rights::shown(),
+        "studio_allow" => rights::allow(a, is(1)),
+        "studio_stop" => none(studio::stop()),
         _ => bad("There is no such question"),
     }
 }
