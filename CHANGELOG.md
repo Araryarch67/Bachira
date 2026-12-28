@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Studio** has a page of its own: get it, open and close it, update Vinegar, and choose how it draws, GameMode and Discord.
+- Studio is as large as the rest of the desktop on Hyprland, and runs on the fast graphics card on laptops where Vinegar takes the slow one.
+- Letters in Studio are drawn as Windows draws them.
+- **AI in Studio**: connects Claude Code, Codex, Gemini CLI, Antigravity, opencode, Cursor, VS Code and others with the Studio that is open, each with one switch. `bachira mcp` is the command behind it.
+
 ## 0.2.1
 
 Faster and lighter, with nothing taken away:

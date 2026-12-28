@@ -3,7 +3,10 @@ use serde_json::{Value, json};
 
 use crate::run::{both, run, which};
 use crate::setup::Tell;
-use crate::{Bad, Res, VERSION, activity, bad, bus, checkup, editor, extras, flags, graphics, hypr, links, logs, mods, paths, play, prefs, report, setup, setups, sober, sound, status, versions};
+use crate::{
+    Bad, Res, VERSION, activity, bad, bus, checkup, editor, extras, flags, graphics, harness, hypr, links, logs, mods, paths, play, prefs, report, setup, setups, sober, sound, status, studio,
+    versions,
+};
 
 /// everything the pages show that does not need the internet
 pub fn state() -> Value {
@@ -34,6 +37,7 @@ fn open(what: &str) -> Res {
     let d = match what {
         "mods" => paths::overlay(),
         "logs" => paths::logs(),
+        "studio_logs" => studio::logs(),
         _ => return bad("There is no such folder"),
     };
     std::fs::create_dir_all(&d)?;
@@ -43,7 +47,7 @@ fn open(what: &str) -> Res {
 
 /// these only look, so they need not wait for one another
 pub fn looks(what: &str) -> bool {
-    matches!(what, "state" | "running" | "activity" | "flag_text" | "report" | "stage" | "open" | "status" | "checkup" | "versions")
+    matches!(what, "state" | "running" | "activity" | "flag_text" | "report" | "stage" | "open" | "status" | "checkup" | "versions" | "studio_shown")
 }
 
 pub fn ask(what: &str, args: &Value, tell: Tell) -> Res<Value> {
@@ -110,8 +114,18 @@ pub fn ask(what: &str, args: &Value, tell: Tell) -> Res<Value> {
 
         "install" => none(setup::install(paths::APP, false, tell)),
         "update" => none(setup::install(paths::APP, true, tell).and_then(|()| versions::release())),
-        "studio" => none(setup::studio(tell)),
         "again" => none(setup::again()),
+
+        "studio" => none(studio::open(tell)),
+        "studio_shown" => Ok(studio::shown()),
+        "studio_set" => none(studio::change(a, &args[1])),
+        "studio_manage" => none(studio::manage()),
+        "studio_update" => none(setup::install(studio::VINEGAR, true, tell)),
+        "studio_tie" => none(harness::tie(a, is(1))),
+        "studio_stop" => {
+            studio::stop();
+            Ok(Value::Null)
+        }
         _ => bad("There is no such question"),
     }
 }

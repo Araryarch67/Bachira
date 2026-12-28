@@ -1,6 +1,7 @@
 //! bachira                        opens the window
 //! bachira play [PLACE [SERVER]]  starts Roblox, or a game right away; a link from roblox.com works too
 //! bachira studio                 opens Roblox Studio, and gets it (Vinegar) first when it is missing
+//! bachira mcp                    connects a program that speaks MCP with the Studio that is open; the program starts this by itself
 //! bachira report                 writes a file that helps to find out what is wrong
 //! bachira checkup                looks for the usual reasons why Roblox is slow or does not start
 //! bachira setup NAME             changes to a setup you kept
@@ -13,7 +14,7 @@ use std::io::Write;
 use std::os::unix::process::CommandExt;
 use std::process::{Command, ExitCode};
 
-use bachira_core::{Bad, Res, VERSION, activity, ask, checkup, crisp, mods, paths, play, prefs, report, setup, setups, sober};
+use bachira_core::{Bad, Res, VERSION, activity, ask, checkup, crisp, mods, paths, play, prefs, report, setup, setups, sober, studio};
 
 /// the window is a program of its own, so that nothing here has to carry Qt around
 fn window(words: &[&str]) -> Res {
@@ -45,7 +46,8 @@ fn go(what: &str, rest: &[String]) -> Res<u8> {
         "watch" => activity::watch()?,
         "crisp" if word(0) == "off" => crisp::off(),
         "crisp" => crisp::watch(word(0))?,
-        "studio" => setup::studio(&mut |_, _| {})?,
+        "studio" => studio::open(&mut |_, _| {})?,
+        "mcp" => return studio::serve(),
         "report" => println!("{}", report::make(None)?),
         "checkup" => {
             for f in checkup::shown().as_array().into_iter().flatten() {

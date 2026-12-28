@@ -9,10 +9,9 @@ use std::sync::LazyLock;
 use regex_lite::Regex;
 
 use crate::run::{self, run_for, which};
-use crate::{Bad, Res, bad, files, paths, sober};
+use crate::{Res, bad, files, paths, sober};
 
 const FLATHUB: &str = "https://dl.flathub.org/repo/flathub.flatpakrepo";
-const STUDIO: &str = "org.vinegarhq.Vinegar";
 const HOW: [(&str, &str); 4] = [("arch", "sudo pacman -S flatpak"), ("debian", "sudo apt install flatpak"), ("fedora", "sudo dnf install flatpak"), ("suse", "sudo zypper install flatpak")];
 
 /// told how far it is, from 0 to 1, and what is being done
@@ -106,12 +105,6 @@ pub fn fetch(words: &[&str], app: &str, tell: Tell) -> Res {
     }
     tell(1.0, "Done");
     Ok(())
-}
-
-/// Roblox Studio runs in Vinegar, from the makers of Sober
-pub fn studio(tell: Tell) -> Res {
-    install(STUDIO, false, tell)?;
-    run::start(&["flatpak", "run", STUDIO].map(String::from), None).map(|_| ()).map_err(Bad::from)
 }
 
 /// lets Sober fetch Roblox anew. The old one is kept aside until the new one is there

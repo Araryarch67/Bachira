@@ -50,7 +50,6 @@ Page {
     Panel {
         title: "Roblox"
         Line { name: "Fetch Roblox anew"; note: "For when it does not start any more. You stay signed in"; Push { text: "Fetch anew"; onClicked: confirm.ask("Fetch Roblox anew?", "The next start takes longer, because Sober fetches the whole of Roblox again.", "Fetch anew", () => App.set("again", [])) } }
-        Line { name: "Roblox Studio"; note: "For making games. Runs in Vinegar, which is fetched from Flathub when it is missing"; Push { text: "Open Studio"; enabled: !App.installing; onClicked: App.install("studio") } }
         Line { name: "Something is wrong"; note: "Writes a file with your settings and what the last start said. No login, no names"; Push { text: "Logs"; quiet: true; onClicked: App.ask("open", ["logs"]) } Push { text: "Make a report"; onClicked: App.ask("report", [], f => App.said("Saved as " + f, false)) } }
     }
     Confirm { id: confirm }

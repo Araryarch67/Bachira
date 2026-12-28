@@ -39,6 +39,11 @@ pub fn there() -> bool {
     ask("/version").is_some()
 }
 
+/// windows of X11, which Wine makes, are shown pixel for pixel and have to be large enough by themselves
+pub fn unscaled() -> bool {
+    get("getoption xwayland:force_zero_scaling").is_some_and(|o| o["bool"] == true || o["int"] == 1)
+}
+
 /// nothing when Hyprland did not answer
 pub fn front() -> Option<Front> {
     let w = get("activewindow")?;

@@ -19,7 +19,8 @@
 - **Mods**: any installed font, the pointer of your desktop, the pointers of 2006 and 2013, other emoji, the old avatar editor, sounds, and packs as .zip. What Bachira puts in place it can also take away again.
 - **Flags**: an editor with search, JSON in and out, and one switch for all.
 - **Starting**: Play on roblox.com opens Bachira when you want that, four start windows with your own title, icon and background, and programs that start together with Roblox.
-- **Upkeep**: keeps Sober up to date after a game, fetches Roblox anew, opens Roblox Studio (through Vinegar), writes a report without private data.
+- **Upkeep**: keeps Sober up to date after a game, fetches Roblox anew, writes a report without private data.
+- **Roblox Studio**: gets it and opens it through [Vinegar](https://vinegarhq.org), with the settings that matter, and connects AI programs to it by MCP.
 - **Quality**: textures, smooth edges, detail far away and light in one click or one by one. On Hyprland also sharper lines, drawn by the desktop and not in the game.
 
 ## Compared with Corestrap
@@ -34,7 +35,7 @@
 | Start window styles, title, icon | Four styles with your own title, icon and background. No themes written in XML |
 | Custom integrations | Yes |
 | Confirming, reinstalling, reports | Yes |
-| Roblox Studio | Through Vinegar |
+| Roblox Studio | Through Vinegar, with a page of its own |
 | Launching games from shortcuts | Links from roblox.com. Games are chosen in Roblox |
 | Many languages | English only so far |
 | Direct3D, exclusive fullscreen, Windows compatibility | Do not exist on Linux |
@@ -72,8 +73,20 @@ git clone https://github.com/Araryarch67/Bachira && cd Bachira && ./install.sh
 bachira play                 opens Roblox
 bachira checkup              looks for what is wrong
 bachira setup NAME           changes to a setup you kept
+bachira studio               opens Roblox Studio
+bachira mcp                  for AI programs: the way into the Studio that is open
 bachira --help
 ```
+
+## AI in Roblox Studio
+
+Studio has an MCP server of its own, with which an AI program can read and change the place that is open and run code in it. On Linux it has to run in the same box as Studio, and its folder changes with every update. Bachira takes care of both:
+
+1. Open Studio, and there once: Assistant, Assistant Settings, MCP Servers, **Enable Studio as MCP server**.
+2. In Bachira, on the Studio page, turn on the programs you use. It knows Claude Code, Claude Desktop, Codex, Gemini CLI, Antigravity, opencode, Cursor, VS Code, Windsurf, Copilot CLI and Qwen Code, and shows those that are installed. For any other, press **Copy** and put what you get into its MCP settings: the command is `bachira mcp`, over stdio.
+3. Start that program anew while Studio is open.
+
+Save your work first: with Vinegar from Flathub, Studio has [frozen for some people](https://github.com/vinegarhq/vinegar/issues/1013) when a program connects. Bachira connects with `flatpak enter`, as the makers of Vinegar advise there. Only Vinegar from Flathub is supported.
 
 ## Private by default
 

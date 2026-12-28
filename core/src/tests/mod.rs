@@ -14,9 +14,11 @@ use crate::{files, paths, run, web};
 mod activity;
 mod better;
 mod graphics;
+mod harness;
 mod mods;
 mod settings;
 mod start;
+mod studio;
 
 const FONTS: [&str; 5] = ["Builder.otf", "RobloxEmoji.ttf", "TwemojiMozilla.ttf", "NotoSansThai.ttf", "Gotham.ttf"];
 

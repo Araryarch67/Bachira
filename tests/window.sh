@@ -11,7 +11,7 @@ one() {
     if [ $code = 0 ]; then echo "ok   $1"; else echo "FAIL $1 ($code) $said"; return 1; fi
 }
 jobs=()
-for page in play activity flags look upkeep settings; do one "$page" show "$page" & jobs+=($!); done
+for page in play activity flags look studio upkeep settings; do one "$page" show "$page" & jobs+=($!); done
 one start start & jobs+=($!)
 bad=0; for j in "${jobs[@]}"; do wait "$j" || bad=1; done
 exit $bad

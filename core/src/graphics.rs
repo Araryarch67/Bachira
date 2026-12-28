@@ -125,6 +125,17 @@ pub fn nvidia() -> bool {
     !cfg!(test) && Path::new("/proc/driver/nvidia/version").exists() && several_cards()
 }
 
+/// where the card from NVIDIA, or else the other one, sits on such a laptop, as in 0000:01:00.0
+pub fn seat(fast: bool) -> Option<String> {
+    if !nvidia() {
+        return None;
+    }
+    let mut all = files::starting(Path::new("/sys/class/drm"), "card");
+    all.retain(|p| !p.to_string_lossy().contains('-'));
+    let card = all.into_iter().map(|p| p.join("device")).find(|d| fs::read_to_string(d.join("vendor")).is_ok_and(|v| (v.trim() == "0x10de") == fast))?;
+    Some(fs::canonicalize(card).ok()?.file_name()?.to_str()?.into())
+}
+
 /// vendor:device of the card the screen hangs on, when there are several. The frame has to run on that one: handing the desktop pictures
 /// from the other card crashed a whole Hyprland session (Mesa on Intel, frame on NVIDIA). Only the game goes to the fast card.
 pub fn desktop_card() -> Option<String> {
